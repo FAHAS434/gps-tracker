@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
+<properties>
+
+    <!-- Base de données PostgreSQL (service "postgres" du docker-compose) -->
+    <!-- Utilisateur et mot de passe : fournis par les variables d'environnement (.env) -->
+    <entry key='database.driver'>org.postgresql.Driver</entry>
+    <entry key='database.url'>jdbc:postgresql://postgres:5432/traccar</entry>
+
+    <!-- Interface web -->
+    <entry key='web.port'>8082</entry>
+
+    <!-- Protocoles GPS -->
+    <entry key='osmand.port'>5055</entry>
+    <entry key='gt06.port'>5023</entry>
+
+    <!-- Logs -->
+    <entry key='logger.console'>true</entry>
+
+</properties>

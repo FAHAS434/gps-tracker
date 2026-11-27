@@ -1,0 +1,46 @@
+# GPS Tracker - infrastructure (PostgreSQL 16 + Traccar)
+# Lancer depuis le dossier infra/ :  docker compose up -d
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: gps-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: traccar
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d traccar"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  traccar:
+    image: traccar/traccar:latest
+    container_name: gps-traccar
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Traccar lit les variables d'environnement pour compléter traccar.xml
+      # (database.user -> DATABASE_USER, database.password -> DATABASE_PASSWORD)
+      CONFIG_USE_ENVIRONMENT_VARIABLES: "true"
+      DATABASE_USER: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./traccar/traccar.xml:/opt/traccar/conf/traccar.xml:ro
+      - traccar_logs:/opt/traccar/logs
+    ports:
+      - "8082:8082"       # Interface web Traccar
+      - "5055:5055"       # Protocole OsmAnd (HTTP) - tests avec l'app Traccar Client
+      - "5055:5055/udp"
+      - "5023:5023"       # Protocole GT06 (traceurs chinois)
+      - "5023:5023/udp"
+
+volumes:
+  postgres_data:
+  traccar_logs:
