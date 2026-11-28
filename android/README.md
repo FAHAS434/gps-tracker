@@ -2,6 +2,8 @@
 
 - minSdk 26 (Android 8.0), targetSdk 35
 - Langues : **français** (par défaut) et **arabe** (mise en page de droite à gauche)
+- **Mise à jour** : au démarrage, l'app interroge `GET /app/version` et propose de
+  télécharger une version plus récente (Télécharger / Plus tard / Ignorer cette version)
 - **Mode démo** (bouton « Essayer la démo » sur l'écran de connexion) : **sans serveur**,
   3 véhicules simulés autour de Casablanca (carte, historique, alertes, zones, moteur).
   Bandeau orange « MODE DÉMO ». Menu ⋮ › Se déconnecter pour quitter. Le fond de carte

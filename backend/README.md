@@ -260,6 +260,13 @@ Lien expiré ou désactivé → **410**. Jeton aléatoire de 32 octets ; page no
 (`noindex`), `Referrer-Policy: no-referrer`. Adresse du lien : `PUBLIC_BASE_URL` si
 définie, sinon déduite de la requête (`X-Forwarded-Proto` respecté derrière Render).
 
+## Mise à jour de l'app Android
+
+`GET /app/version` (public) → `{"version_code", "version_name", "download_url", "release_notes"}`.
+Valeurs lues dans les variables `APP_VERSION_CODE`, `APP_VERSION_NAME`, `APP_DOWNLOAD_URL`
+(HTTPS obligatoire, sinon rien n'est proposé), `APP_RELEASE_NOTES`. `APP_VERSION_CODE=0` :
+aucune mise à jour proposée. L'app compare avec son `versionCode` au démarrage.
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -277,7 +284,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `137 passed`.
+Résultat attendu : `140 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

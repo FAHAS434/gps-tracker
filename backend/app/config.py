@@ -51,6 +51,13 @@ class Settings(BaseSettings):
     # ex. https://gps-tracker-api.onrender.com
     public_base_url: str = ""
 
+    # Mise à jour de l'app Android (GET /app/version) : dernière version publiée.
+    # APP_VERSION_CODE = versionCode de l'APK (0 = rien à proposer)
+    app_version_code: int = 0
+    app_version_name: str = ""
+    app_download_url: str = ""   # lien HTTPS direct vers l'APK
+    app_release_notes: str = ""
+
     # Fuseau horaire utilisé pour les dates de l'historique
     timezone: str = "Africa/Casablanca"
 

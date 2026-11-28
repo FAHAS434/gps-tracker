@@ -109,6 +109,9 @@ public class DemoBackend {
             if (is(method, "POST", p, "auth", "login")) {
                 return ok(map("access_token", "demo-token", "token_type", "bearer", "expires_in", 30 * 24 * 3600));
             }
+            if (is(method, "GET", p, "app", "version")) {
+                return ok(map("version_code", 0, "version_name", "", "download_url", "", "release_notes", ""));
+            }
             if (is(method, "GET", p, "auth", "me")) {
                 return ok(map("id", USER_ID, "name", "Client démo", "email", "demo@gps-tracker.ma", "role", "client"));
             }

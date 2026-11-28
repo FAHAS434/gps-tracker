@@ -154,4 +154,11 @@
     <!-- Mode démo -->
     <string name="demo_button">Essayer la démo (sans serveur)</string>
     <string name="demo_banner">MODE DÉMO · données fictives · menu ⋮ › Se déconnecter pour quitter</string>
+
+    <!-- Mise à jour de l'app -->
+    <string name="update_title">Nouvelle version disponible</string>
+    <string name="update_message">La version %1$s est disponible (vous avez la %2$s).</string>
+    <string name="update_download">Télécharger</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_ignore">Ignorer cette version</string>
 </resources>

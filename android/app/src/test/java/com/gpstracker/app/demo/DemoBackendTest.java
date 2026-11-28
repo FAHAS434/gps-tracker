@@ -131,6 +131,12 @@ public class DemoBackendTest {
     }
 
     @Test
+    public void noUpdateInDemo() {
+        DemoBackend b = new DemoBackend(NIGHT);
+        assertEquals(0, json(call(b, "GET", "/app/version", NIGHT)).getAsJsonObject().get("version_code").getAsInt());
+    }
+
+    @Test
     public void unavailableFeaturesAnswerClearly() {
         DemoBackend b = new DemoBackend(NIGHT);
         assertEquals(409, call(b, "POST", "/vehicles/1/share", NIGHT).code);

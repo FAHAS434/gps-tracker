@@ -169,4 +169,11 @@
     <!-- Mode démo -->
     <string name="demo_button">تجربة النسخة التجريبية (بدون خادم)</string>
     <string name="demo_banner">وضع تجريبي · بيانات وهمية · القائمة ⋮ › تسجيل الخروج للخروج</string>
+
+    <!-- Mise à jour de l'app -->
+    <string name="update_title">إصدار جديد متاح</string>
+    <string name="update_message">الإصدار %1$s متاح (لديك الإصدار %2$s).</string>
+    <string name="update_download">تنزيل</string>
+    <string name="update_later">لاحقًا</string>
+    <string name="update_ignore">تجاهل هذا الإصدار</string>
 </resources>

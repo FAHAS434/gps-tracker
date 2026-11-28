@@ -11,7 +11,7 @@ from app.bootstrap import ensure_admin
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.migrations import run_migrations
-from app.routers import alerts, auth, health, share, users, vehicles, zones
+from app.routers import alerts, app_version, auth, health, share, users, vehicles, zones
 from app.routers import engine as engine_router  # « engine » = déjà la connexion à la base
 from app.services import zones as _zones_detection  # noqa: F401  (active les alertes de zones)
 from app.services.alerts import check_all
@@ -64,6 +64,7 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+app.include_router(app_version.router)
 app.include_router(auth.router)
 app.include_router(vehicles.router)
 app.include_router(users.router)
