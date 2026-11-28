@@ -20,6 +20,7 @@ from app.routers import (
     reports,
     share,
     users,
+    vehicle_day,
     vehicle_requests,
     vehicles,
     zones,
@@ -87,3 +88,4 @@ app.include_router(share.router)
 app.include_router(reports.router)
 app.include_router(vehicle_requests.router)
 app.include_router(fleet.router)
+app.include_router(vehicle_day.router)

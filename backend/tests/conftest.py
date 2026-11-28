@@ -16,6 +16,7 @@ os.environ["DATABASE_URL"] = ""
 os.environ["ADMIN_EMAIL"] = ""
 os.environ["SIMULATION"] = "true"
 os.environ["ALERT_CHECK_INTERVAL"] = "0"  # pas de contrôle de fond pendant les tests
+os.environ["GEOCODING_ENABLED"] = "false"  # jamais d'appel à Nominatim dans les tests
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-only-for-tests-0123456789")
 
 import pytest  # noqa: E402

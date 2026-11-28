@@ -300,6 +300,22 @@ Sert à vérifier qu'un boîtier qui vient d'être installé émet bien.
 
 Champs ajoutés : `phone` (clients, facultatif) ; `brand` / `model` (véhicules, facultatifs).
 
+## Écran véhicule : trajets, état, boîtier
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/vehicles/{id}/trips?date=2026-11-20` | trajets du jour (départ → arrivée avec adresses, heures, durée, km, vitesse max) + résumé (km, conduite, vitesse max, arrêts) |
+| GET | `/vehicles/{id}/status` | maintenant : position, **adresse**, vitesse, contact, **à l'arrêt depuis** ; boîtier : tension véhicule / interne, %, satellites, signal GSM (0-5), dernière communication |
+
+- **Trajets** : un arrêt de **3 min ou plus** termine un trajet (un feu rouge ne coupe pas) ;
+  les déplacements de moins de 200 m sont ignorés.
+- **Boîtier** : valeurs lues dans les attributs Traccar (`power`, `battery`, `batteryLevel`,
+  `sat`, `rssi`) — `null` si le traceur ne les envoie pas.
+- **Adresses** : géocodage inverse **Nominatim** (OpenStreetMap), conforme à ses règles :
+  cache en base (`geocode_cache`, positions arrondies à ~110 m), 1 requête/s max,
+  User-Agent identifiable, au plus 4 requêtes par appel (le reste est complété aux appels
+  suivants). `GEOCODING_ENABLED=false` pour désactiver.
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -317,7 +333,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `169 passed`.
+Résultat attendu : `187 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

@@ -58,6 +58,12 @@ class Settings(BaseSettings):
     app_download_url: str = ""   # lien HTTPS direct vers l'APK
     app_release_notes: str = ""
 
+    # Adresses (géocodage inverse) : Nominatim / OpenStreetMap.
+    # Règles d'usage : 1 requête/s max, User-Agent identifiable, cache obligatoire.
+    geocoding_enabled: bool = True
+    geocoder_url: str = "https://nominatim.openstreetmap.org"
+    geocoder_user_agent: str = "GPS-Tracker/1.0 (suivi de vehicules)"
+
     # Fuseau horaire utilisé pour les dates de l'historique
     timezone: str = "Africa/Casablanca"
 

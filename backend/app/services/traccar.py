@@ -112,10 +112,23 @@ class TraccarClient:
         self._device_cache[imei] = (int(match["id"]), time.monotonic() + DEVICE_CACHE_SECONDS)
         return int(match["id"])
 
+    def latest_raw(self, imei: str) -> dict | None:
+        """Dernière position (JSON Traccar brut, avec tous ses attributs) ou None."""
+        positions = self._request("GET", "/positions", params={"deviceId": self.device_id(imei)}) or []
+        return positions[-1] if positions else None
+
     def latest(self, imei: str, tz) -> GpsPoint | None:
         """Dernière position connue, ou None si le traceur n'a encore rien envoyé."""
-        positions = self._request("GET", "/positions", params={"deviceId": self.device_id(imei)}) or []
-        return parse_position(positions[-1], tz) if positions else None
+        raw = self.latest_raw(imei)
+        return parse_position(raw, tz) if raw else None
+
+    def device(self, imei: str) -> dict:
+        """Fiche de l'appareil Traccar (status online/offline, lastUpdate...)."""
+        devices = self._request("GET", "/devices", params={"uniqueId": imei}) or []
+        match = next((d for d in devices if str(d.get("uniqueId")) == imei), None)
+        if match is None:
+            raise TraccarDeviceNotFound(f"Aucun appareil Traccar avec l'identifiant (IMEI) {imei}")
+        return match
 
     def history(self, imei: str, start: datetime, end: datetime, tz) -> list[GpsPoint]:
         """Positions entre start et end, triées par date."""
