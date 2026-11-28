@@ -5,6 +5,7 @@ from app.models.engine import EngineCommand
 from app.models.share import ShareLink
 from app.models.user import User, UserRole
 from app.models.vehicle import Vehicle
+from app.models.vehicle_request import VehicleRequest
 from app.models.zone import Zone
 
-__all__ = ["Alert", "EngineCommand", "ShareLink", "User", "UserRole", "Vehicle", "VehicleState", "Zone"]
+__all__ = ["Alert", "EngineCommand", "ShareLink", "User", "UserRole", "Vehicle", "VehicleRequest", "VehicleState", "Zone"]

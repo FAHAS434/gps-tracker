@@ -107,3 +107,7 @@ tr.editing input, tr.editing select { width: 100%; height: 2.2rem; }
 .totals strong { font-size: 1.4rem; color: var(--primary); display: block; }
 tfoot td { font-weight: 700; background: #f3f6fa; }
 .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; background: #fff3e0; color: #e65100; font-size: 0.8rem; }
+
+/* Demandes */
+.badge-done { background: var(--success-bg); color: var(--success); }
+a.btn { text-decoration: none; display: inline-block; }

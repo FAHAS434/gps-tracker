@@ -83,6 +83,13 @@ public class DemoRetrofitTest {
                 api.monthlyReport(1, Integer.parseInt(today.substring(0, 4))).execute().body();
         assertEquals(java.time.LocalDate.parse(today).getMonthValue(), year.months.size());
         assertTrue(year.totalKm > 0);
+
+        // Demande d'ajout de véhicule
+        com.gpstracker.app.api.model.VehicleRequestItem req = api.createVehicleRequest(
+                new com.gpstracker.app.api.model.VehicleRequestCreate("Dacia", "Duster", "777-H-6")).execute().body();
+        assertEquals("pending", req.status);
+        assertTrue(req.id > 0);
+        assertEquals("777-H-6", api.vehicleRequests().execute().body().get(0).plate);
     }
 
     @Test

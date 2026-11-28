@@ -280,6 +280,17 @@ aucune mise à jour proposée. L'app compare avec son `versionCode` au démarrag
 - Jours / mois futurs exclus ; mois ou année dans le futur → **422**.
 - PDF : polices de base (français OK ; caractères arabes remplacés par « ? »).
 
+## Demandes d'ajout de véhicule
+
+Le **client ne peut pas créer de véhicule** (`POST /vehicles` → 403) : il envoie une demande,
+l'atelier installe le traceur puis crée le véhicule depuis le back-office.
+
+| Méthode | Route | Accès | Description |
+|---|---|---|---|
+| POST | `/vehicle-requests` | connecté | `{"brand", "model", "plate"}` → statut `pending` (5 demandes en attente max → **409**) |
+| GET | `/vehicle-requests` | connecté | client : ses demandes ; admin : toutes. Filtre `?status=pending` / `done` |
+| POST | `/vehicle-requests/{id}/done` | admin | marque la demande comme traitée |
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -297,7 +308,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `154 passed`.
+Résultat attendu : `160 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

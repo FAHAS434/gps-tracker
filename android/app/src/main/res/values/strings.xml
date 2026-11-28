@@ -168,4 +168,22 @@
     <string name="reports_detail">Conduite %1$s · max %2$s</string>
     <string name="reports_previous">Période précédente</string>
     <string name="reports_next">Période suivante</string>
+
+    <!-- Demande d'ajout de véhicule -->
+    <string name="vehicle_request_button">Ajouter un véhicule</string>
+    <string name="vehicle_request_title">Ajouter un véhicule</string>
+    <string name="vehicle_request_explain">L\'atelier installe le traceur puis ajoute le véhicule à votre compte.</string>
+    <string name="vehicle_request_brand">Marque (ex. Dacia)</string>
+    <string name="vehicle_request_model">Modèle (ex. Logan)</string>
+    <string name="vehicle_request_plate">Immatriculation (ex. 12345-A-1)</string>
+    <string name="vehicle_request_required">Champ obligatoire</string>
+    <string name="vehicle_request_send">Envoyer la demande</string>
+    <string name="vehicle_request_saved">Demande enregistrée : envoyez maintenant le message WhatsApp à l\'atelier</string>
+    <string name="vehicle_request_message">Bonjour, je souhaite ajouter un véhicule à mon compte GPS Tracker :\nMarque : %1$s\nModèle : %2$s\nImmatriculation : %3$s\nClient : %4$s (%5$s)\nDemande n° %6$d</string>
+    <string name="vehicle_request_message_offline">Bonjour, je souhaite ajouter un véhicule à mon compte GPS Tracker :\nMarque : %1$s\nModèle : %2$s\nImmatriculation : %3$s\nClient : %4$s (%5$s)</string>
+    <string name="vehicle_request_offline_title">Serveur injoignable</string>
+    <string name="vehicle_request_offline">La demande n\'a pas pu être enregistrée. Envoyer quand même la demande à l\'atelier sur WhatsApp ?</string>
+    <string name="vehicle_request_demo_title">Demande enregistrée (démo)</string>
+    <string name="vehicle_request_demo">Mode démo : aucun message n\'est envoyé à l\'atelier. Voici le message WhatsApp qui serait envoyé :</string>
+    <string name="vehicle_request_demo_open">Ouvrir WhatsApp quand même</string>
 </resources>

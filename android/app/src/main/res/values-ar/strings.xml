@@ -183,4 +183,22 @@
     <string name="reports_detail">القيادة %1$s · الأقصى %2$s</string>
     <string name="reports_previous">الفترة السابقة</string>
     <string name="reports_next">الفترة التالية</string>
+
+    <!-- Demande d'ajout de véhicule -->
+    <string name="vehicle_request_button">إضافة مركبة</string>
+    <string name="vehicle_request_title">إضافة مركبة</string>
+    <string name="vehicle_request_explain">تقوم الورشة بتركيب جهاز التتبع ثم تضيف المركبة إلى حسابك.</string>
+    <string name="vehicle_request_brand">العلامة (مثال: داسيا)</string>
+    <string name="vehicle_request_model">الطراز (مثال: لوغان)</string>
+    <string name="vehicle_request_plate">رقم التسجيل (مثال: 12345-A-1)</string>
+    <string name="vehicle_request_required">حقل إلزامي</string>
+    <string name="vehicle_request_send">إرسال الطلب</string>
+    <string name="vehicle_request_saved">تم تسجيل الطلب: أرسل الآن رسالة واتساب إلى الورشة</string>
+    <string name="vehicle_request_message">السلام عليكم، أرغب في إضافة مركبة إلى حسابي في GPS Tracker:\nالعلامة: %1$s\nالطراز: %2$s\nرقم التسجيل: %3$s\nالعميل: %4$s (%5$s)\nرقم الطلب: %6$d</string>
+    <string name="vehicle_request_message_offline">السلام عليكم، أرغب في إضافة مركبة إلى حسابي في GPS Tracker:\nالعلامة: %1$s\nالطراز: %2$s\nرقم التسجيل: %3$s\nالعميل: %4$s (%5$s)</string>
+    <string name="vehicle_request_offline_title">تعذّر الاتصال بالخادم</string>
+    <string name="vehicle_request_offline">لم يتم تسجيل الطلب. هل تريد إرساله إلى الورشة عبر واتساب رغم ذلك؟</string>
+    <string name="vehicle_request_demo_title">تم تسجيل الطلب (تجريبي)</string>
+    <string name="vehicle_request_demo">الوضع التجريبي: لا تُرسل أي رسالة إلى الورشة. هذه هي رسالة واتساب التي كانت ستُرسل:</string>
+    <string name="vehicle_request_demo_open">فتح واتساب رغم ذلك</string>
 </resources>

@@ -54,7 +54,7 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:paddingHorizontal="12dp"
-                android:paddingBottom="12dp" />
+                android:paddingBottom="88dp" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
         <!-- Liste vide ou erreur -->
@@ -67,5 +67,15 @@
             android:padding="24dp"
             android:textColor="@color/text_secondary"
             android:visibility="gone" />
+
+        <!-- Demande d'ajout de véhicule (paddingBottom de la liste : le bouton ne cache pas la dernière carte) -->
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/addVehicleButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:text="@string/vehicle_request_button"
+            app:icon="@drawable/ic_add" />
     </FrameLayout>
 </LinearLayout>

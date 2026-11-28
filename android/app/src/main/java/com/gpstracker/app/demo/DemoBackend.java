@@ -125,6 +125,14 @@ public class DemoBackend {
                 }
                 return ok(list);
             }
+            if (is(method, "POST", p, "vehicle-requests")) {
+                return createVehicleRequest(body, now);
+            }
+            if (is(method, "GET", p, "vehicle-requests")) {
+                List<Object> list = new ArrayList<>(vehicleRequests);
+                Collections.reverse(list); // plus récentes d'abord
+                return ok(list);
+            }
             if (is(method, "GET", p, "alerts")) {
                 return alerts(query, now);
             }
@@ -394,6 +402,39 @@ public class DemoBackend {
     private Reply engineStatus(DemoVehicle v) {
         List<Map<String, Object>> log = engineLog.getOrDefault(v.id, Collections.emptyList());
         return ok(map("engine_stopped", engineStopped.getOrDefault(v.id, false), "commands", log));
+    }
+
+    // ------------------------------------------------------------------ demandes d'ajout de véhicule
+
+    private final List<Map<String, Object>> vehicleRequests = new ArrayList<>();
+
+    private Reply createVehicleRequest(String body, ZonedDateTime now) {
+        JsonObject o;
+        try {
+            o = JsonParser.parseString(body == null ? "" : body).getAsJsonObject();
+        } catch (RuntimeException e) {
+            return error(422, "Corps de requête invalide");
+        }
+        String brand = text(o, "brand");
+        String model = text(o, "model");
+        String plate = text(o, "plate").toUpperCase(java.util.Locale.ROOT);
+        if (brand.isEmpty() || model.isEmpty() || plate.isEmpty()
+                || brand.length() > 50 || model.length() > 50 || plate.length() > 20) {
+            return error(422, "Demande invalide");
+        }
+        long pending = vehicleRequests.stream().filter(r -> "pending".equals(r.get("status"))).count();
+        if (pending >= 5) {
+            return error(409, "Vous avez déjà 5 demandes en attente : l'atelier va les traiter");
+        }
+        Map<String, Object> req = map("id", vehicleRequests.size() + 1, "user_id", USER_ID,
+                "user_name", "Client démo", "user_email", "demo@gps-tracker.ma", "brand", brand, "model", model,
+                "plate", plate, "status", "pending", "created_at", ISO.format(now), "handled_at", null);
+        vehicleRequests.add(req);
+        return reply(201, req);
+    }
+
+    private static String text(JsonObject o, String key) {
+        return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsString().trim() : "";
     }
 
     // ------------------------------------------------------------------ rapports de kilométrage

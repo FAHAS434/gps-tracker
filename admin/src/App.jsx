@@ -5,6 +5,7 @@ import AccountPage from "./pages/AccountPage.jsx";
 import ClientsPage from "./pages/ClientsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import ReportsPage from "./pages/ReportsPage.jsx";
+import RequestsPage from "./pages/RequestsPage.jsx";
 import VehiclesPage from "./pages/VehiclesPage.jsx";
 
 /** Pages protégées : redirige vers /login si pas connecté. */
@@ -27,6 +28,7 @@ export default function App() {
       >
         <Route path="/clients" element={<ClientsPage />} />
         <Route path="/vehicles" element={<VehiclesPage />} />
+        <Route path="/requests" element={<RequestsPage />} />
         <Route path="/reports" element={<ReportsPage />} />
         <Route path="/account" element={<AccountPage />} />
       </Route>

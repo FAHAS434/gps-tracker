@@ -10,6 +10,8 @@ import com.gpstracker.app.api.model.ShareRequest;
 import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.api.model.VehicleHistory;
 import com.gpstracker.app.api.model.VehiclePosition;
+import com.gpstracker.app.api.model.VehicleRequestCreate;
+import com.gpstracker.app.api.model.VehicleRequestItem;
 import com.gpstracker.app.api.model.Zone;
 import com.gpstracker.app.api.model.ZoneCreateRequest;
 
@@ -82,4 +84,12 @@ public interface VehicleApi {
     /** Une ligne par mois de l'année. */
     @GET("vehicles/{id}/reports/monthly")
     Call<MileageReport> monthlyReport(@Path("id") int vehicleId, @Query("year") int year);
+
+    // ---------- Demandes d'ajout de véhicule ----------
+
+    @POST("vehicle-requests")
+    Call<VehicleRequestItem> createVehicleRequest(@Body VehicleRequestCreate request);
+
+    @GET("vehicle-requests")
+    Call<List<VehicleRequestItem>> vehicleRequests();
 }

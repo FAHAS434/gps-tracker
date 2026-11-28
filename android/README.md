@@ -11,6 +11,10 @@
 - **Connexion** → `POST /auth/login` → token JWT gardé **chiffré** sur le téléphone
 - **Mes véhicules** → nom + rôle (`GET /auth/me`) et liste (`GET /vehicles`),
   tirer vers le bas pour recharger, menu ⋮ → Se déconnecter
+- **Ajouter un véhicule** (bouton sur « Mes véhicules ») : marque, modèle, immatriculation →
+  demande enregistrée sur le serveur **et** message WhatsApp pré-rempli à l'atelier. Le client
+  ne crée pas le véhicule lui-même. En mode démo : demande enregistrée dans la démo, aucun
+  message envoyé à l'atelier (le message est seulement affiché).
 - **Mon compte** (menu ⋮) : nom, email, rôle, changement du mot de passe
 - **Contacter l'atelier** (menu ⋮ ou Mon compte) : appel ou WhatsApp.
   Numéro : `ApiConfig.WORKSHOP_PHONE` = **+212 668 476 689**

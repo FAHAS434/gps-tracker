@@ -43,8 +43,13 @@ public final class WorkshopContact {
 
     /** Ouvre la conversation WhatsApp avec un message pré-rempli. */
     private static void whatsapp(Activity activity) {
+        openWhatsApp(activity, activity.getString(R.string.workshop_message));
+    }
+
+    /** WhatsApp de l'atelier avec le message donné (ex. demande d'ajout de véhicule). */
+    public static void openWhatsApp(Activity activity, String message) {
         String url = "https://wa.me/" + PhoneNumbers.forWhatsApp(ApiConfig.WORKSHOP_PHONE)
-                + "?text=" + Uri.encode(activity.getString(R.string.workshop_message));
+                + "?text=" + Uri.encode(message);
         start(activity, new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
     }
 

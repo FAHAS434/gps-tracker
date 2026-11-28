@@ -157,6 +157,25 @@ public class DemoBackendTest {
     }
 
     @Test
+    public void vehicleRequestsInDemo() {
+        DemoBackend b = new DemoBackend(NIGHT);
+        String body = "{\"brand\":\"Dacia\",\"model\":\"Logan\",\"plate\":\" 12345-a-1 \"}";
+        DemoBackend.Reply created = b.handle("POST", "/vehicle-requests", NO_QUERY, body, NIGHT);
+        assertEquals(201, created.code);
+        JsonObject req = json(created).getAsJsonObject();
+        assertEquals("12345-A-1", req.get("plate").getAsString());
+        assertEquals("pending", req.get("status").getAsString());
+        assertEquals(1, json(call(b, "GET", "/vehicle-requests", NIGHT)).getAsJsonArray().size());
+        assertEquals(422, b.handle("POST", "/vehicle-requests", NO_QUERY, "{\"brand\":\"\"}", NIGHT).code);
+        for (int i = 0; i < 4; i++) {
+            assertEquals(201, b.handle("POST", "/vehicle-requests", NO_QUERY, body, NIGHT).code);
+        }
+        assertEquals(409, b.handle("POST", "/vehicle-requests", NO_QUERY, body, NIGHT).code); // 5 en attente max
+        // toujours aucun véhicule créé par le client
+        assertEquals(3, json(call(b, "GET", "/vehicles", NIGHT)).getAsJsonArray().size());
+    }
+
+    @Test
     public void noUpdateInDemo() {
         DemoBackend b = new DemoBackend(NIGHT);
         assertEquals(0, json(call(b, "GET", "/app/version", NIGHT)).getAsJsonObject().get("version_code").getAsInt());

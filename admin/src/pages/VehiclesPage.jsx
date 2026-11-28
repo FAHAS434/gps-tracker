@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 import Alert from "../components/Alert.jsx";
 import RowActions from "../components/RowActions.jsx";
@@ -22,7 +23,14 @@ export default function VehiclesPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
-  const [form, setForm] = useState(EMPTY);
+  // Pré-remplissage depuis une demande client (/vehicles?name=...&plate=...&user_id=...)
+  const [searchParams] = useSearchParams();
+  const [form, setForm] = useState(() => ({
+    ...EMPTY,
+    name: searchParams.get("name") ?? "",
+    plate: searchParams.get("plate") ?? "",
+    user_id: searchParams.get("user_id") ?? "",
+  }));
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");

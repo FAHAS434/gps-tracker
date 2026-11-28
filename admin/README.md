@@ -7,6 +7,8 @@ Interface web réservée aux **administrateurs** :
   nouveau mot de passe) et suppression (`/users`)
 - **Véhicules** : liste avec nom du client, filtre par client, création, modification
   (dont changement de client et **limite de vitesse** pour les alertes) et suppression (`/vehicles`)
+- **Demandes** : demandes d'ajout de véhicule des clients (en attente / traitées / toutes),
+  « Créer le véhicule » (formulaire pré-rempli) et « Marquer comme traitée »
 - **Rapports** : kilométrage jour par jour d'un véhicule pour un mois, **export PDF**
 - **Mon compte** : changer son mot de passe (mot de passe actuel exigé)
 - Toute suppression demande une **confirmation**. Supprimer un client supprime aussi ses véhicules.
@@ -51,7 +53,7 @@ npm test
 npm run build
 ```
 
-Résultat attendu : `40 passed`, puis le site prêt à déployer dans `dist/`.
+Résultat attendu : `44 passed`, puis le site prêt à déployer dans `dist/`.
 
 ## Structure
 

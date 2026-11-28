@@ -34,6 +34,8 @@ import retrofit2.Response;
 public class MainActivity extends AppCompatActivity {
 
     private TokenManager tokenManager;
+    private String userName;
+    private String userEmail;
     private TextView welcomeText;
     private TextView roleText;
     private TextView emptyText;
@@ -85,6 +87,10 @@ public class MainActivity extends AppCompatActivity {
         emptyText = findViewById(R.id.emptyText);
         swipeRefresh = findViewById(R.id.swipeRefresh);
 
+        // Le client ne crée pas de véhicule : il envoie une demande à l'atelier
+        findViewById(R.id.addVehicleButton).setOnClickListener(
+                v -> VehicleRequestDialog.show(this, userName, userEmail));
+
         RecyclerView list = findViewById(R.id.vehicleList);
         list.setLayoutManager(new LinearLayoutManager(this));
         adapter = new VehicleAdapter(this::openMap);
@@ -105,6 +111,8 @@ public class MainActivity extends AppCompatActivity {
                                    @NonNull Response<UserResponse> response) {
                 UserResponse user = response.body();
                 if (response.isSuccessful() && user != null) {
+                    userName = user.name;
+                    userEmail = user.email;
                     welcomeText.setText(getString(R.string.welcome, user.name));
                     String role = "admin".equals(user.role)
                             ? getString(R.string.role_admin)
