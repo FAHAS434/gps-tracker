@@ -114,6 +114,10 @@ public class MapActivity extends AppCompatActivity {
                 zones.showList();
                 return true;
             }
+            if (item.getItemId() == R.id.action_share) {
+                new ShareController(this, vehicleId, name).start();
+                return true;
+            }
             return false;
         });
 

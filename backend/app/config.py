@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     # Alertes : contrôle de tous les véhicules toutes les N secondes (0 = désactivé)
     alert_check_interval: int = 60
 
+    # Adresse publique de l'API pour les liens de partage (sinon déduite de la requête),
+    # ex. https://gps-tracker-api.onrender.com
+    public_base_url: str = ""
+
     # Fuseau horaire utilisé pour les dates de l'historique
     timezone: str = "Africa/Casablanca"
 

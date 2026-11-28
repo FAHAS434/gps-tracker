@@ -118,4 +118,13 @@
     <string name="engine_stop_simulated">Coupure enregistrée (simulation : rien n\'est envoyé au véhicule)</string>
     <string name="engine_resume_sent">Commande de rétablissement envoyée au véhicule</string>
     <string name="engine_resume_simulated">Rétablissement enregistré (simulation)</string>
+
+    <!-- Partage de position -->
+    <string name="share_menu">Partager sur WhatsApp</string>
+    <string name="share_duration_title">Partager la position pendant…</string>
+    <string name="share_message">📍 Position de %1$s en direct (lien valable %2$s) : %3$s</string>
+    <plurals name="share_hours">
+        <item quantity="one">%d heure</item>
+        <item quantity="other">%d heures</item>
+    </plurals>
 </resources>

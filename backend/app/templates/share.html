@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Position de {{NAME}}</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { display: flex; flex-direction: column; }
+    header { background: #1565c0; color: #fff; padding: 12px 16px; }
+    header h1 { margin: 0; font-size: 1.1rem; }
+    header p { margin: 4px 0 0; font-size: .85rem; opacity: .9; }
+    #map { flex: 1; min-height: 300px; }
+    #info { padding: 10px 16px; font-size: .95rem; background: #fff; border-top: 1px solid #dde3ea; }
+    .error { padding: 32px 16px; text-align: center; color: #b71c1c; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📍 {{NAME}}</h1>
+    <p id="expires">Lien valable jusqu'à {{EXPIRES}}</p>
+  </header>
+  <div id="map"></div>
+  <div id="info">Chargement de la position…</div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    // Position rafraîchie toutes les 30 s depuis /share/<jeton>/position
+    const url = window.location.pathname.replace(/\/$/, "") + "/position";
+    const map = L.map("map").setView([33.5731, -7.5898], 13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "© contributeurs OpenStreetMap",
+    }).addTo(map);
+    let marker = null;
+    const info = document.getElementById("info");
+
+    function hhmm(iso) {
+      return new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function refresh() {
+      try {
+        const r = await fetch(url, { cache: "no-store" });
+        if (r.status === 410 || r.status === 404) {
+          info.textContent = "Ce lien a expiré. Demandez un nouveau lien.";
+          info.className = "error";
+          clearInterval(timer);
+          return;
+        }
+        const p = await r.json();
+        const pos = [p.latitude, p.longitude];
+        if (!marker) { marker = L.marker(pos).addTo(map); map.setView(pos, 15); }
+        else { marker.setLatLng(pos); }
+        info.textContent = (p.moving ? "En mouvement · " + Math.round(p.speed_kmh) + " km/h" : "À l'arrêt")
+          + " · position de " + hhmm(p.timestamp);
+      } catch (e) {
+        info.textContent = "Connexion impossible, nouvel essai dans 30 s…";
+      }
+    }
+    refresh();
+    const timer = setInterval(refresh, 30000);
+  </script>
+</body>
+</html>

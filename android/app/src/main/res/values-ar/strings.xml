@@ -129,4 +129,17 @@
     <string name="engine_stop_simulated">تم تسجيل الإيقاف (محاكاة: لم يُرسل شيء إلى المركبة)</string>
     <string name="engine_resume_sent">تم إرسال أمر إعادة التشغيل إلى المركبة</string>
     <string name="engine_resume_simulated">تم تسجيل إعادة التشغيل (محاكاة)</string>
+
+    <!-- Partage de position -->
+    <string name="share_menu">مشاركة عبر واتساب</string>
+    <string name="share_duration_title">مشاركة الموقع لمدة…</string>
+    <string name="share_message">📍 موقع %1$s مباشرة (الرابط صالح لمدة %2$s): %3$s</string>
+    <plurals name="share_hours">
+        <item quantity="zero">%d ساعة</item>
+        <item quantity="one">ساعة واحدة</item>
+        <item quantity="two">ساعتين</item>
+        <item quantity="few">%d ساعات</item>
+        <item quantity="many">%d ساعة</item>
+        <item quantity="other">%d ساعة</item>
+    </plurals>
 </resources>

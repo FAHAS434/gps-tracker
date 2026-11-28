@@ -245,6 +245,20 @@ Alertes `geofence_enter` / `geofence_exit` au passage de la limite (pas à la cr
 - Simulation : la commande est seulement enregistrée. Mode réel : envoyée via Traccar
   (`engineStop` / `engineResume`) ; échec → **502**.
 
+## Partage de position
+
+| Méthode | Route | Accès | Description |
+|---|---|---|---|
+| POST | `/vehicles/{id}/share` | connecté | `{"hours": 1..24}` → `{"url", "expires_at"}` |
+| GET | `/vehicles/{id}/shares` | connecté | liens encore valides |
+| DELETE | `/share-links/{id}` | connecté | désactive un lien |
+| GET | `/share/{jeton}` | **public** | page web avec carte (rafraîchie toutes les 30 s) |
+| GET | `/share/{jeton}/position` | **public** | nom du véhicule + position (**jamais** plaque ni IMEI) |
+
+Lien expiré ou désactivé → **410**. Jeton aléatoire de 32 octets ; page non indexée
+(`noindex`), `Referrer-Policy: no-referrer`. Adresse du lien : `PUBLIC_BASE_URL` si
+définie, sinon déduite de la requête (`X-Forwarded-Proto` respecté derrière Render).
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -262,7 +276,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `124 passed`.
+Résultat attendu : `134 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

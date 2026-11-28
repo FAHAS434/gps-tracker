@@ -4,6 +4,8 @@ import com.gpstracker.app.api.model.AlertItem;
 import com.gpstracker.app.api.model.EngineCommand;
 import com.gpstracker.app.api.model.EngineStatus;
 import com.gpstracker.app.api.model.MarkReadRequest;
+import com.gpstracker.app.api.model.ShareLinkResponse;
+import com.gpstracker.app.api.model.ShareRequest;
 import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.api.model.VehicleHistory;
 import com.gpstracker.app.api.model.VehiclePosition;
@@ -64,4 +66,9 @@ public interface VehicleApi {
 
     @POST("vehicles/{id}/engine-resume")
     Call<EngineCommand> engineResume(@Path("id") int vehicleId);
+
+    // ---------- Partage de position ----------
+
+    @POST("vehicles/{id}/share")
+    Call<ShareLinkResponse> share(@Path("id") int vehicleId, @Body ShareRequest request);
 }

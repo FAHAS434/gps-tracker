@@ -2,6 +2,12 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_share"
+        android:icon="@drawable/ic_share"
+        android:title="@string/share_menu"
+        app:iconTint="@color/on_primary"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_zones"
         android:title="@string/zones_menu"
         app:showAsAction="never" />
