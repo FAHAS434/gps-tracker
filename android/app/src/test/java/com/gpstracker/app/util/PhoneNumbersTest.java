@@ -23,8 +23,9 @@ public class PhoneNumbersTest {
     }
 
     @Test
-    public void defaultWorkshopNumberIsUsable() {
-        String n = PhoneNumbers.forWhatsApp(com.gpstracker.app.config.ApiConfig.WORKSHOP_PHONE);
-        assertEquals(true, n.matches("[0-9]{8,15}"));
+    public void workshopNumber() {
+        String phone = com.gpstracker.app.config.ApiConfig.WORKSHOP_PHONE;
+        assertEquals("+212668476689", PhoneNumbers.forDial(phone));      // tel:+212668476689
+        assertEquals("212668476689", PhoneNumbers.forWhatsApp(phone));   // https://wa.me/212668476689
     }
 }

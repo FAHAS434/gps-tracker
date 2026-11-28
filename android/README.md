@@ -7,7 +7,7 @@
   tirer vers le bas pour recharger, menu ⋮ → Se déconnecter
 - **Mon compte** (menu ⋮) : nom, email, rôle, changement du mot de passe
 - **Contacter l'atelier** (menu ⋮ ou Mon compte) : appel ou WhatsApp.
-  Numéro : `ApiConfig.WORKSHOP_PHONE` (**à remplacer** par le vrai numéro)
+  Numéro : `ApiConfig.WORKSHOP_PHONE` = **+212 668 476 689**
 - **Alertes** (icône 🔔) : contact allumé, survitesse, batterie débranchée, zones ;
   les nouvelles sont marquées comme lues à l'ouverture
 - **Carte** (osmdroid / OpenStreetMap, **sans clé API**) :

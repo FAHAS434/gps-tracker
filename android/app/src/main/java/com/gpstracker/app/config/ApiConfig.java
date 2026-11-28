@@ -27,9 +27,9 @@ public final class ApiConfig {
 
     /**
      * Numéro de l'atelier (bouton "Contacter l'atelier" : appel et WhatsApp).
-     * Format international, ex. "+212 6 12 34 56 78". À REMPLACER par le vrai numéro.
+     * Format international (+212...), utilisé pour tel: et https://wa.me/.
      */
-    public static final String WORKSHOP_PHONE = "+212 600 000 000";
+    public static final String WORKSHOP_PHONE = "+212668476689";
 
     private ApiConfig() {
     }
