@@ -38,6 +38,21 @@ jobs:
       - name: Construire l'APK debug
         run: ./gradlew --no-daemon assembleDebug
 
+      # Garde-fou : la configuration de signature release fonctionne (clé JETABLE,
+      # générée ici et jetée ; la vraie clé n'est utilisée que par "Android - APK release")
+      - name: Vérifier la signature release (clé jetable)
+        run: |
+          PASSWORD=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/jetable.jks" -storetype PKCS12 -keyalg RSA \
+            -keysize 2048 -validity 1 -alias test -storepass "$PASSWORD" -keypass "$PASSWORD" \
+            -dname "CN=Test CI" 2>/dev/null
+          ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/jetable.jks" ANDROID_KEYSTORE_PASSWORD="$PASSWORD" \
+          ANDROID_KEY_ALIAS=test ANDROID_KEY_PASSWORD="$PASSWORD" \
+            ./gradlew --no-daemon assembleRelease -PversionCode=2 -PversionName=0.0.0-ci
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep "CN=Test CI"
+          rm -f "$RUNNER_TEMP/jetable.jks"
+
       - name: Publier l'APK
         uses: actions/upload-artifact@v4
         with:

@@ -2,6 +2,14 @@ plugins {
     id 'com.android.application'
 }
 
+// Version : passée par le workflow release (-PversionCode=12 -PversionName=1.2.0),
+// sinon 1 / 0.1.0 (build debug)
+def appVersionCode = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+def appVersionName = (project.findProperty('versionName') ?: '0.1.0').toString()
+
+// Signature release : clé fournie par le workflow (secrets GitHub), jamais dans le dépôt
+def releaseKeystore = System.getenv('ANDROID_KEYSTORE_PATH')
+
 android {
     namespace 'com.gpstracker.app'
     compileSdk 35
@@ -10,14 +18,29 @@ android {
         applicationId 'com.gpstracker.app'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName '0.1.0'
+        versionCode appVersionCode
+        versionName appVersionName
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
+    signingConfigs {
+        release {
+            if (releaseKeystore) {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Sans clé (build local), l'APK release n'est simplement pas signé
+            if (releaseKeystore) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

@@ -78,6 +78,48 @@ L'app utilise par défaut `https://gps-tracker-api.onrender.com/`. Pour une autr
 
 > Le premier lancement peut afficher une erreur réseau si l'API dort : patienter ~1 min et réessayer.
 
+## 4. APK release signé (sans PC)
+
+L'APK **debug** (workflow « Android - APK debug ») sert aux tests. Pour distribuer l'app,
+on utilise l'APK **release**, signé avec **votre** clé. Tout se fait depuis le navigateur
+du téléphone sur github.com (mode « Version pour ordinateur » conseillé).
+
+### a. Créer la clé (une seule fois)
+
+1. **Jeton temporaire** : photo de profil → **Settings** → **Developer settings** →
+   **Personal access tokens** → **Fine-grained tokens** → **Generate new token**
+   - Nom : `cle-apk`, expiration : **7 jours**
+   - Repository access : **Only select repositories** → `gps-tracker`
+   - Permissions → Repository permissions → **Secrets : Read and write**
+   - **Generate token** → copier le jeton (`github_pat_...`)
+2. Dépôt `gps-tracker` → **Settings** → **Secrets and variables** → **Actions** →
+   **New repository secret**, deux fois :
+   - `GH_SECRETS_TOKEN` = le jeton copié
+   - `KEYSTORE_BACKUP_PASSPHRASE` = une phrase de passe longue que vous retiendrez
+     (12 caractères min., ex. `MonGarage-Casa-2026-Traceur!`)
+3. Onglet **Actions** → **Android - créer la clé de signature (une seule fois)** →
+   **Run workflow** → **Run workflow**. Attendre le ✅ (~1 min).
+4. Dans ce run, section **Artifacts** : télécharger **cle-signature-sauvegarde-chiffree**
+   et le ranger en lieu sûr (Google Drive...). Il s'ouvre avec la phrase de passe
+   (ZArchiver sur Android, 7-Zip sur PC). **Sans cette clé, plus aucune mise à jour possible.**
+5. Nettoyage : supprimer le jeton `cle-apk` (Developer settings) et le secret `GH_SECRETS_TOKEN`.
+
+Les secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` et
+`ANDROID_KEY_PASSWORD` sont alors créés. Personne n'a vu les mots de passe (ils sont aussi
+dans la sauvegarde chiffrée). Le workflow refuse de remplacer une clé existante.
+
+### b. Publier une version
+
+**Actions** → **Android - APK release** → **Run workflow** → version (ex. `1.0.0`) → ✅.
+L'APK signé est publié dans **Releases**, toujours au même lien :
+`https://github.com/FAHAS434/gps-tracker/releases/latest/download/gps-tracker.apk`
+
+Le résumé du run donne les 3 valeurs à mettre sur Render (`APP_VERSION_CODE`,
+`APP_VERSION_NAME`, `APP_DOWNLOAD_URL`) : l'app proposera alors la mise à jour au démarrage.
+
+> Un APK **debug** déjà installé ne peut pas être mis à jour par un APK **release**
+> (signatures différentes) : le désinstaller une fois avant d'installer le release.
+
 ## Utilisation
 
 1. **Back-office** (admin) : créer un client, puis ses véhicules (nom, plaque, IMEI du traceur).
@@ -95,7 +137,9 @@ L'app utilise par défaut `https://gps-tracker-api.onrender.com/`. Pour une autr
 |-----------|--------------------|-------------------------------------------|
 | Backend   | `backend/**`       | pytest sur une base PostgreSQL jetable    |
 | Admin     | `admin/**`         | Vitest + build                            |
-| Android   | `android/**`       | tests JUnit + construction de l'APK debug |
+| Android   | `android/**`       | tests JUnit + APK debug + vérification de la signature release (clé jetable) |
+| Android - APK release | manuel     | APK release signé avec votre clé + Release GitHub |
+| Android - créer la clé | manuel (1 fois) | génère la clé de signature dans les secrets |
 
 ## Développement local (optionnel)
 
