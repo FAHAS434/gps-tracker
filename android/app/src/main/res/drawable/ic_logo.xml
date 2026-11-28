@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo de l'app (écran de démarrage, connexion) : "FA" jaune dans un carré noir arrondi -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/brand_black" />
+            <corners android:radius="22dp" />
+            <stroke
+                android:width="2dp"
+                android:color="#33F2C200" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_launcher_foreground" />
+</layer-list>

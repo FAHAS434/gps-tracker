@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo "FA" de Fahmi Accessoires (redessiné en vecteur) : le jambage gauche du "A" sert de
+     tige au "F". Calque monochrome (icônes à thème, Android 13+) (108 x 108, zone sûre = cercle de 66). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.9"
+        android:scaleY="0.9">
+        <!-- A -->
+        <path
+            android:pathData="M40,78 L56,30 L72,78"
+            android:strokeColor="#FF000000"
+            android:strokeLineCap="butt"
+            android:strokeLineJoin="miter"
+            android:strokeWidth="9" />
+        <path
+            android:pathData="M45,63 L67,63"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="6" />
+        <!-- F : deux barres penchées accrochées au jambage gauche du A -->
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M27,32.5 L55.2,32.5 L52.9,39.5 L24.7,39.5 Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M30,47 L50.3,47 L48,54 L27.7,54 Z" />
+        <!-- Trait rouge, comme le store de l'enseigne -->
+        <path
+            android:pathData="M38,86 L74,86"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="3.5" />
+    </group>
+</vector>

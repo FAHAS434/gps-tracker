@@ -411,4 +411,8 @@
     <string name="guard_action_workshop">الاتصال بالورشة</string>
     <string name="guard_channel_name">تنبيهات ضد السرقة (وضع الحراسة)</string>
     <string name="guard_channel_description">مركبتك تحركت بينما وضع الحراسة مفعّل</string>
+
+    <!-- Marque de l'atelier -->
+    <string name="brand_by">بواسطة Fahmi Accessoires</string>
+    <string name="brand_logo_description">شعار Fahmi Accessoires</string>
 </resources>

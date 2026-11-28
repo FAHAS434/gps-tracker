@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#1565C0</color>
-    <color name="on_primary">#FFFFFF</color>
-    <color name="background">#F5F7FA</color>
-    <color name="text_secondary">#5F6B7A</color>
+    <!-- Identité Fahmi Accessoires (enseigne) : noir, jaune, rouge -->
+    <color name="brand_black">#121212</color>
+    <color name="brand_yellow">#F2C200</color>
+    <color name="brand_red">#D32F2F</color>
+
+    <!-- Barres de titre noires, titres jaunes (contraste ~11:1) -->
+    <color name="primary">#121212</color>
+    <color name="on_primary">#F2C200</color>
+    <color name="background">#F6F5F1</color>
+    <color name="text_secondary">#5F6368</color>
     <color name="error">#C62828</color>
-    <!-- Espace admin : barre de titre plus sombre pour bien le distinguer -->
-    <color name="admin_primary">#263238</color>
+    <!-- Espace admin : barre de titre rouge foncé pour bien le distinguer -->
+    <color name="admin_primary">#8E1B1B</color>
 </resources>

@@ -1,10 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.GpsTracker" parent="Theme.Material3.Light.NoActionBar">
+        <!-- Boutons pleins : noir + texte jaune ; boutons texte / contour : noir (lisible sur clair) -->
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
+        <item name="colorPrimaryContainer">@color/brand_yellow</item>
+        <item name="colorOnPrimaryContainer">@color/brand_black</item>
+        <item name="colorSecondary">@color/brand_yellow</item>
+        <item name="colorOnSecondary">@color/brand_black</item>
+        <item name="colorSecondaryContainer">#FFF3C4</item>
+        <item name="colorOnSecondaryContainer">@color/brand_black</item>
+        <item name="colorTertiary">@color/brand_red</item>
         <item name="colorError">@color/error</item>
         <item name="android:windowBackground">@color/background</item>
+        <!-- Barre d'état noire comme les barres de titre (icônes claires) -->
+        <item name="android:statusBarColor">@color/brand_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <!-- Bouton ⋮ des barres de titre : jaune (sinon invisible sur fond noir) -->
+        <item name="actionOverflowButtonStyle">@style/OverflowBrand</item>
+    </style>
+
+    <style name="OverflowBrand" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="tint">@color/on_primary</item>
+    </style>
+
+    <!-- Écran de démarrage (avant Android 12 : fond noir dès l'ouverture) -->
+    <style name="Theme.GpsTracker.Splash" parent="Theme.GpsTracker">
+        <item name="android:windowBackground">@color/brand_black</item>
+        <item name="android:navigationBarColor">@color/brand_black</item>
     </style>
 
     <!-- Cartes de l'accueil de l'espace admin -->

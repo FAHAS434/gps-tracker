@@ -1,12 +1,19 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
+import Logo from "./Logo.jsx";
 
 export default function Layout() {
   const { user, logout } = useAuth();
   return (
     <div className="layout">
       <header className="topbar">
-        <span className="brand">GPS Tracker · Admin</span>
+        <span className="brand">
+          <Logo size={34} />
+          <span>
+            GPS Tracker · Admin
+            <small>par Fahmi Accessoires</small>
+          </span>
+        </span>
         <nav>
           <NavLink to="/clients">Clients</NavLink>
           <NavLink to="/vehicles">Véhicules</NavLink>

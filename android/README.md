@@ -13,6 +13,10 @@
   - **Carte de la flotte** : tous les véhicules, 🟢 en ligne / 🟠 silencieux / 🔴 jamais émis
 - **Mise à jour** : au démarrage, l'app interroge `GET /app/version` et propose de
   télécharger une version plus récente (Télécharger / Plus tard / Ignorer cette version)
+- **Identité visuelle Fahmi Accessoires** : noir / jaune `#F2C200` / rouge ; icône adaptative
+  « FA » en vecteur (`res/drawable/ic_launcher_foreground.xml`, `mipmap-anydpi-v26/`) ;
+  écran de démarrage `SplashActivity` (logo + « par Fahmi Accessoires ») ; couleurs dans
+  `res/values/colors.xml`
 - **Mode démo** (bouton « Essayer la démo » sur l'écran de connexion) : **sans serveur**,
   au choix **Client démo** ou **Admin démo** (espace admin complet : 2 clients, 4 véhicules dont un
   boîtier qui n'émet pas) ; véhicules simulés autour de Casablanca (carte, historique, alertes, zones, moteur).

@@ -384,4 +384,8 @@
     <string name="guard_action_workshop">Appeler l\'atelier</string>
     <string name="guard_channel_name">Alertes anti-vol (Mode Garde)</string>
     <string name="guard_channel_description">Votre véhicule a démarré alors que le Mode Garde est activé</string>
+
+    <!-- Marque de l'atelier -->
+    <string name="brand_by">par Fahmi Accessoires</string>
+    <string name="brand_logo_description">Logo Fahmi Accessoires</string>
 </resources>

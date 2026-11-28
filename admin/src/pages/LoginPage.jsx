@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../auth.jsx";
 import Alert from "../components/Alert.jsx";
+import Logo from "../components/Logo.jsx";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -25,7 +26,11 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <form className="card login-card" onSubmit={handleSubmit}>
-        <h1>GPS Tracker</h1>
+        <div className="login-brand">
+          <Logo size={88} />
+          <h1>GPS Tracker</h1>
+          <p className="login-by">par Fahmi Accessoires</p>
+        </div>
         <p className="muted">Espace administrateur</p>
 
         <label>
