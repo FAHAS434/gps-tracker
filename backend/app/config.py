@@ -29,7 +29,9 @@ class Settings(BaseSettings):
     # JWT : la clé secrète est OBLIGATOIRE (pas de valeur par défaut)
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
+    # Durée des tokens : admin = minutes (back-office), client = jours (app mobile)
     access_token_expire_minutes: int = 60
+    client_token_expire_days: int = 30
 
     # Positions GPS : true = positions simulées autour de Casablanca
     # (false tant que Traccar n'est pas branché -> les routes renvoient 503)

@@ -2,13 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.config import settings
 from app.database import get_db
 from app.dependencies import get_current_user
 from app.models.user import User
 from app.schemas.auth import LoginRequest, TokenResponse
 from app.schemas.user import UserOut
-from app.security import DUMMY_PASSWORD_HASH, create_access_token, verify_password
+from app.security import DUMMY_PASSWORD_HASH, create_access_token, token_lifetime, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -28,9 +27,10 @@ def login(data: LoginRequest, db: Session = Depends(get_db)) -> TokenResponse:
             headers={"WWW-Authenticate": "Bearer"},
         )
 
+    lifetime = token_lifetime(user.role)
     return TokenResponse(
-        access_token=create_access_token(user.id),
-        expires_in=settings.access_token_expire_minutes * 60,
+        access_token=create_access_token(user.id, lifetime),
+        expires_in=int(lifetime.total_seconds()),
     )
 
 
