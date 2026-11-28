@@ -110,12 +110,13 @@ describe("Page Véhicules", () => {
     await user.type(await screen.findByLabelText("Nom"), "Clio");
     await user.type(screen.getByLabelText("Plaque"), "777-H-6");
     await user.type(screen.getByLabelText("IMEI du traceur"), "359710000000009");
+    await user.type(screen.getByLabelText("Limite km/h (alerte)"), "90");
     await user.selectOptions(screen.getByLabelText("Client"), "3");
     await user.click(screen.getByRole("button", { name: "Ajouter le véhicule" }));
 
     expect(await screen.findByText(/Véhicule « Clio »/)).toBeInTheDocument();
     expect(calls.find((c) => c.method === "POST").body).toEqual({
-      name: "Clio", plate: "777-H-6", imei: "359710000000009", user_id: 3,
+      name: "Clio", plate: "777-H-6", imei: "359710000000009", user_id: 3, speed_limit_kmh: 90,
     });
   });
 

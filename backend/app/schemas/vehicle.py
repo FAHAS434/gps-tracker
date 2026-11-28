@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 # strip_whitespace : " AB-123 " devient "AB-123"
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -12,11 +12,16 @@ Imei = Annotated[
 ]
 
 
+# Limite de vitesse (alerte de survitesse) : 10 à 250 km/h, ou null = pas d'alerte
+SpeedLimit = Annotated[int, Field(ge=10, le=250)]
+
+
 class VehicleCreate(BaseModel):
     name: Name
     plate: Plate
     imei: Imei
     user_id: int
+    speed_limit_kmh: SpeedLimit | None = None
 
 
 class VehicleUpdate(BaseModel):
@@ -26,6 +31,7 @@ class VehicleUpdate(BaseModel):
     plate: Plate | None = None
     imei: Imei | None = None
     user_id: int | None = None
+    speed_limit_kmh: SpeedLimit | None = None
 
 
 class VehicleOut(BaseModel):
@@ -36,3 +42,4 @@ class VehicleOut(BaseModel):
     plate: str
     imei: str
     user_id: int
+    speed_limit_kmh: int | None = None

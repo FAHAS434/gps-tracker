@@ -71,4 +71,14 @@
     <string name="server_reset">Par défaut</string>
     <string name="server_invalid">Adresse invalide (ex. https://mon-api.onrender.com)</string>
     <string name="server_changed">Serveur : %1$s</string>
+
+    <!-- Alertes -->
+    <string name="alerts_title">Alertes</string>
+    <string name="alerts_empty">Aucune alerte pour le moment.</string>
+    <string name="alert_ignition_on">Contact allumé</string>
+    <string name="alert_overspeed">Survitesse : %1$d km/h (limite %2$d km/h)</string>
+    <string name="alert_power_cut">Batterie débranchée</string>
+    <string name="alert_geofence_enter">Entrée dans la zone « %1$s »</string>
+    <string name="alert_geofence_exit">Sortie de la zone « %1$s »</string>
+    <string name="alert_new">Nouveau</string>
 </resources>

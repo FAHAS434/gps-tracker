@@ -25,6 +25,14 @@ public final class PositionFormatter {
         return t == null ? "--:--" : t.atZoneSameInstant(zone).format(TIME);
     }
 
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM HH:mm", Locale.ROOT);
+
+    /** "2026-11-28T10:45:25Z" -> "28/11 10:45" (fuseau donné). Renvoie "" si invalide. */
+    public static String dateTime(String isoTimestamp, ZoneId zone) {
+        OffsetDateTime t = parse(isoTimestamp);
+        return t == null ? "" : t.atZoneSameInstant(zone).format(DATE_TIME);
+    }
+
     /** Vitesse arrondie, jamais négative : 42.6 -> 43. */
     public static long speedRounded(double speedKmh) {
         return Math.round(Math.max(0, speedKmh));

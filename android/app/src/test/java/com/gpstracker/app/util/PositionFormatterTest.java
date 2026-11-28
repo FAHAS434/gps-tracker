@@ -39,6 +39,13 @@ public class PositionFormatterTest {
     }
 
     @Test
+    public void dateTime() {
+        assertEquals("28/11 10:45", PositionFormatter.dateTime("2026-11-28T10:45:25.241Z", UTC));
+        assertEquals("01/12 00:15", PositionFormatter.dateTime("2026-11-30T23:15:00Z", ZoneOffset.ofHours(1)));
+        assertEquals("", PositionFormatter.dateTime(null, UTC));
+    }
+
+    @Test
     public void invalidTime() {
         assertEquals("--:--", PositionFormatter.time("pas une date", UTC));
         assertEquals("--:--", PositionFormatter.time(null, UTC));

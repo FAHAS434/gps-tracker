@@ -53,6 +53,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_alerts) {
+                startActivity(new Intent(this, AlertsActivity.class));
+                return true;
+            }
             if (item.getItemId() == R.id.action_language) {
                 LanguageHelper.showPicker(this);
                 return true;

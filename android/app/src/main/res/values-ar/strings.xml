@@ -82,4 +82,14 @@
     <string name="server_reset">الافتراضي</string>
     <string name="server_invalid">عنوان غير صالح (مثال: https://mon-api.onrender.com)</string>
     <string name="server_changed">الخادم: %1$s</string>
+
+    <!-- Alertes -->
+    <string name="alerts_title">التنبيهات</string>
+    <string name="alerts_empty">لا توجد تنبيهات حاليًا.</string>
+    <string name="alert_ignition_on">تم تشغيل المحرك</string>
+    <string name="alert_overspeed">تجاوز السرعة: %1$d كم/س (الحد %2$d كم/س)</string>
+    <string name="alert_power_cut">تم فصل البطارية</string>
+    <string name="alert_geofence_enter">دخول المنطقة «%1$s»</string>
+    <string name="alert_geofence_exit">خروج من المنطقة «%1$s»</string>
+    <string name="alert_new">جديد</string>
 </resources>

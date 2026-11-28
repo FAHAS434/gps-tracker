@@ -5,6 +5,8 @@
 - **Connexion** → `POST /auth/login` → token JWT gardé **chiffré** sur le téléphone
 - **Mes véhicules** → nom + rôle (`GET /auth/me`) et liste (`GET /vehicles`),
   tirer vers le bas pour recharger, menu ⋮ → Se déconnecter
+- **Alertes** (icône 🔔) : contact allumé, survitesse, batterie débranchée, zones ;
+  les nouvelles sont marquées comme lues à l'ouverture
 - **Carte** (osmdroid / OpenStreetMap, **sans clé API**) :
   - trajet du jour en bleu (`GET /vehicles/{id}/history?date=aujourd'hui`)
   - position actuelle (`GET /vehicles/{id}/position`), rafraîchie toutes les **30 s**

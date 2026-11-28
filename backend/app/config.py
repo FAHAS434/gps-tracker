@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     traccar_token: str = ""
     traccar_timeout: float = 10.0  # secondes
 
+    # Alertes : contrôle de tous les véhicules toutes les N secondes (0 = désactivé)
+    alert_check_interval: int = 60
+
     # Fuseau horaire utilisé pour les dates de l'historique
     timezone: str = "Africa/Casablanca"
 

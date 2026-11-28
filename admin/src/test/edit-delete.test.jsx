@@ -90,6 +90,32 @@ describe("Clients : supprimer", () => {
   });
 });
 
+describe("Véhicules : limite de vitesse", () => {
+  it("modifie la limite (et la vide = pas d'alerte)", async () => {
+    loggedInAsAdmin();
+    const calls = mockApi({ ...base, "PATCH /vehicles/1": (body) => [200, { ...VEHICLES[0], ...body }] });
+    renderApp("/vehicles");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Modifier Dacia A-1" }));
+    await user.type(screen.getByLabelText("Limite de vitesse du véhicule"), "80");
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(await screen.findByText("80 km/h")).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "PATCH").body).toEqual({ speed_limit_kmh: 80 });
+  });
+
+  it("refuse une limite hors 10-250", async () => {
+    loggedInAsAdmin();
+    const calls = mockApi(base);
+    renderApp("/vehicles");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Modifier Dacia A-1" }));
+    await user.type(screen.getByLabelText("Limite de vitesse du véhicule"), "5");
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("entre 10 et 250");
+    expect(calls.some((c) => c.method === "PATCH")).toBe(false);
+  });
+});
+
 describe("Véhicules : modifier / supprimer", () => {
   it("change le client propriétaire d'un véhicule", async () => {
     loggedInAsAdmin();

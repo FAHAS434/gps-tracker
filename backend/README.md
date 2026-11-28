@@ -203,6 +203,23 @@ Les positions sont lues dans un serveur [Traccar](https://www.traccar.org) via s
 
 Mot de passe : 8 caractères minimum. Email déjà utilisé → **409**. Client → **403**.
 
+## Alertes
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/alerts` | alertes des véhicules de l'utilisateur (admin : toutes). Filtres : `vehicle_id`, `unread_only`, `limit` |
+| POST | `/alerts/mark-read` | `{"ids": [1, 2]}` ou `{}` (toutes) → `{"updated": n}` |
+
+Types : `ignition_on` (contact allumé), `overspeed` (vitesse > `speed_limit_kmh` du véhicule,
+réglée dans le back-office), `power_cut` (batterie débranchée, si le traceur le fournit),
+`geofence_enter` / `geofence_exit` (zones).
+
+- Une alerte n'est créée qu'au **changement d'état** (pas à chaque point).
+- Tous les points depuis le dernier contrôle sont analysés (24 h max).
+- Contrôle toutes les `ALERT_CHECK_INTERVAL` secondes (60, `0` = désactivé) **et** à chaque
+  `GET /alerts` (rattrapage si le serveur était en veille).
+- Nouvelles colonnes ajoutées au démarrage par `app/migrations.py` (`ADD COLUMN IF NOT EXISTS`).
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -220,7 +237,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `87 passed`.
+Résultat attendu : `100 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

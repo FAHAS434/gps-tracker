@@ -6,7 +6,7 @@ Interface web réservée aux **administrateurs** :
 - **Clients** : liste (avec nombre de véhicules), création, modification (nom, email,
   nouveau mot de passe) et suppression (`/users`)
 - **Véhicules** : liste avec nom du client, filtre par client, création, modification
-  (dont changement de client) et suppression (`/vehicles`)
+  (dont changement de client et **limite de vitesse** pour les alertes) et suppression (`/vehicles`)
 - Toute suppression demande une **confirmation**. Supprimer un client supprime aussi ses véhicules.
 
 La session (token JWT) est gardée dans le navigateur jusqu'à son expiration (60 min par défaut).
@@ -49,7 +49,7 @@ npm test
 npm run build
 ```
 
-Résultat attendu : `28 passed`, puis le site prêt à déployer dans `dist/`.
+Résultat attendu : `30 passed`, puis le site prêt à déployer dans `dist/`.
 
 ## Structure
 

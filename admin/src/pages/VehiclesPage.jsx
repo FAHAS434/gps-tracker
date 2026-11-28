@@ -3,7 +3,15 @@ import { useAuth } from "../auth.jsx";
 import Alert from "../components/Alert.jsx";
 import RowActions from "../components/RowActions.jsx";
 
-const EMPTY = { name: "", plate: "", imei: "", user_id: "" };
+const EMPTY = { name: "", plate: "", imei: "", user_id: "", speed_limit_kmh: "" };
+
+/** "" -> null (pas d'alerte), "90" -> 90. Renvoie undefined si invalide. */
+function parseLimit(value) {
+  const text = String(value ?? "").trim();
+  if (text === "") return null;
+  const n = Number(text);
+  return Number.isInteger(n) && n >= 10 && n <= 250 ? n : undefined;
+}
 const IMEI_PATTERN = /^[A-Za-z0-9]{1,20}$/;
 
 export default function VehiclesPage() {
@@ -55,7 +63,8 @@ export default function VehiclesPage() {
 
   function startEdit(v) {
     setEditId(v.id);
-    setEdit({ name: v.name, plate: v.plate, imei: v.imei, user_id: String(v.user_id) });
+    setEdit({ name: v.name, plate: v.plate, imei: v.imei, user_id: String(v.user_id),
+      speed_limit_kmh: v.speed_limit_kmh ?? "" });
     setListError("");
     setListSuccess("");
   }
@@ -72,7 +81,13 @@ export default function VehiclesPage() {
       setListError("Le nom et la plaque sont obligatoires.");
       return;
     }
+    const limit = parseLimit(edit.speed_limit_kmh);
+    if (limit === undefined) {
+      setListError("Limite de vitesse : nombre entier entre 10 et 250 km/h (ou vide).");
+      return;
+    }
     const body = {};
+    if (limit !== (v.speed_limit_kmh ?? null)) body.speed_limit_kmh = limit;
     if (edit.name.trim() !== v.name) body.name = edit.name;
     if (edit.plate.trim() !== v.plate) body.plate = edit.plate;
     if (imei !== v.imei) body.imei = imei;
@@ -124,11 +139,16 @@ export default function VehiclesPage() {
       setFormError("Choisissez le client propriétaire.");
       return;
     }
+    const limit = parseLimit(form.speed_limit_kmh);
+    if (limit === undefined) {
+      setFormError("Limite de vitesse : nombre entier entre 10 et 250 km/h (ou vide).");
+      return;
+    }
     setSaving(true);
     try {
       const created = await api("/vehicles", {
         method: "POST",
-        body: { name: form.name, plate: form.plate, imei, user_id: Number(form.user_id) },
+        body: { name: form.name, plate: form.plate, imei, user_id: Number(form.user_id), speed_limit_kmh: limit },
       });
       setVehicles((list) => [...list, created]);
       setForm(EMPTY);
@@ -161,6 +181,11 @@ export default function VehiclesPage() {
             <label>
               IMEI du traceur
               <input value={form.imei} onChange={update("imei")} required maxLength={20} placeholder="359710000000001" />
+            </label>
+            <label>
+              Limite km/h (alerte)
+              <input type="number" min={10} max={250} value={form.speed_limit_kmh}
+                onChange={update("speed_limit_kmh")} placeholder="ex. 90" />
             </label>
             {/* label séparé (htmlFor) : sinon le nom accessible inclut le texte des options */}
             <div className="field">
@@ -213,6 +238,7 @@ export default function VehiclesPage() {
                 <th>Plaque</th>
                 <th>IMEI</th>
                 <th>Client</th>
+                <th className="num">Limite</th>
                 <th className="actions">Actions</th>
               </tr>
             </thead>
@@ -242,6 +268,11 @@ export default function VehiclesPage() {
                         ))}
                       </select>
                     </td>
+                    <td>
+                      <input aria-label="Limite de vitesse du véhicule" type="number" min={10} max={250}
+                        value={edit.speed_limit_kmh} placeholder="—"
+                        onChange={(e) => setEdit({ ...edit, speed_limit_kmh: e.target.value })} />
+                    </td>
                     <td className="actions">
                       <RowActions editing busy={busyId === v.id}
                         onSave={() => saveEdit(v)} onCancel={() => setEditId(null)} />
@@ -253,6 +284,7 @@ export default function VehiclesPage() {
                     <td>{v.plate}</td>
                     <td className="mono">{v.imei}</td>
                     <td>{clientName[v.user_id] ?? `#${v.user_id}`}</td>
+                    <td className="num">{v.speed_limit_kmh ? `${v.speed_limit_kmh} km/h` : "—"}</td>
                     <td className="actions">
                       <RowActions label={`${v.name} ${v.plate}`} busy={busyId === v.id}
                         onEdit={() => startEdit(v)} onDelete={() => remove(v)} />
