@@ -79,7 +79,8 @@ def evaluate_point(vehicle: Vehicle, state: VehicleState, point: GpsPoint) -> li
     return alerts
 
 
-# Extensions (zones...) : fonctions appelées pour chaque point, après evaluate_point
+# Extensions (zones...) : hook(db, vehicle) -> fonction(point, initial) -> [alertes],
+# préparée une fois par véhicule puis appelée pour chaque point.
 POINT_HOOKS: list = []
 
 
@@ -101,17 +102,18 @@ def check_vehicle(db: Session, vehicle: Vehicle, now: datetime | None = None) ->
         )
         db.add(state)
         for hook in POINT_HOOKS:
-            hook(db, vehicle, point, initial=True)
+            hook(db, vehicle)(point, True)
         db.commit()
         return []
 
     start = max(state.last_checked_at, now - MAX_CATCH_UP)
     points = positions.get_points_between(vehicle, start, now)
     created: list[Alert] = []
+    point_hooks = [hook(db, vehicle) for hook in POINT_HOOKS]
     for point in points:
         created += evaluate_point(vehicle, state, point)
-        for hook in POINT_HOOKS:
-            created += hook(db, vehicle, point, initial=False)
+        for on_point in point_hooks:
+            created += on_point(point, False)
     if points:
         state.last_checked_at = points[-1].timestamp
     db.add_all(created)

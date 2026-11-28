@@ -3,5 +3,6 @@
 from app.models.alert import Alert, VehicleState
 from app.models.user import User, UserRole
 from app.models.vehicle import Vehicle
+from app.models.zone import Zone
 
-__all__ = ["Alert", "User", "UserRole", "Vehicle", "VehicleState"]
+__all__ = ["Alert", "User", "UserRole", "Vehicle", "VehicleState", "Zone"]

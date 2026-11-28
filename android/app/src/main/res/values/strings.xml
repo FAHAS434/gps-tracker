@@ -81,4 +81,25 @@
     <string name="alert_geofence_enter">Entrée dans la zone « %1$s »</string>
     <string name="alert_geofence_exit">Sortie de la zone « %1$s »</string>
     <string name="alert_new">Nouveau</string>
+
+    <!-- Actions communes -->
+    <string name="action_cancel">Annuler</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="error_network_short">Erreur réseau, réessayez.</string>
+
+    <!-- Zones (géofencing) -->
+    <string name="zones_menu">Zones</string>
+    <string name="zones_hint">Appui long sur la carte : créer une zone d\'alerte</string>
+    <string name="zones_none">Aucune zone. Faites un appui long sur la carte pour en créer une.</string>
+    <string name="zone_create_title">Nouvelle zone</string>
+    <string name="zone_name_hint">Nom (ex. Dépôt, Maison)</string>
+    <string name="zone_radius_hint">Rayon en mètres (50 à 50 000)</string>
+    <string name="zone_create">Créer</string>
+    <string name="zone_created">Zone « %1$s » créée</string>
+    <string name="zone_item">%1$s · %2$d m</string>
+    <string name="zone_delete_title">Supprimer la zone ?</string>
+    <string name="zone_delete_message">La zone « %1$s » sera supprimée (plus d\'alerte d\'entrée / sortie).</string>
+    <string name="zone_deleted">Zone supprimée</string>
+    <string name="zone_invalid_name">Saisissez un nom</string>
+    <string name="zone_invalid_radius">Rayon entre 50 et 50 000 m</string>
 </resources>

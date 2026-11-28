@@ -220,6 +220,17 @@ réglée dans le back-office), `power_cut` (batterie débranchée, si le traceur
   `GET /alerts` (rattrapage si le serveur était en veille).
 - Nouvelles colonnes ajoutées au démarrage par `app/migrations.py` (`ADD COLUMN IF NOT EXISTS`).
 
+## Zones (géofencing)
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/vehicles/{id}/zones` | zones du véhicule (`inside` : véhicule dans la zone ?) |
+| POST | `/vehicles/{id}/zones` | `{"name", "latitude", "longitude", "radius_m"}` (50 à 50 000 m), `alert_on_enter` / `alert_on_exit` (vrai par défaut) |
+| DELETE | `/zones/{id}` | supprime la zone |
+
+Le **client** gère les zones de ses véhicules (l'admin : toutes) ; 20 zones max par véhicule.
+Alertes `geofence_enter` / `geofence_exit` au passage de la limite (pas à la création).
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -237,7 +248,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `100 passed`.
+Résultat attendu : `115 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

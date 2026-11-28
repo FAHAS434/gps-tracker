@@ -11,7 +11,8 @@ from app.bootstrap import ensure_admin
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.migrations import run_migrations
-from app.routers import alerts, auth, health, users, vehicles
+from app.routers import alerts, auth, health, users, vehicles, zones
+from app.services import zones as _zones_detection  # noqa: F401  (active les alertes de zones)
 from app.services.alerts import check_all
 
 logger = logging.getLogger("uvicorn.error")
@@ -66,3 +67,4 @@ app.include_router(auth.router)
 app.include_router(vehicles.router)
 app.include_router(users.router)
 app.include_router(alerts.router)
+app.include_router(zones.router)

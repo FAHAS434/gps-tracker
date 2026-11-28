@@ -92,4 +92,25 @@
     <string name="alert_geofence_enter">دخول المنطقة «%1$s»</string>
     <string name="alert_geofence_exit">خروج من المنطقة «%1$s»</string>
     <string name="alert_new">جديد</string>
+
+    <!-- Actions communes -->
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_delete">حذف</string>
+    <string name="error_network_short">خطأ في الشبكة، حاول مرة أخرى.</string>
+
+    <!-- Zones (géofencing) -->
+    <string name="zones_menu">المناطق</string>
+    <string name="zones_hint">ضغطة طويلة على الخريطة: إنشاء منطقة تنبيه</string>
+    <string name="zones_none">لا توجد مناطق. اضغط مطولًا على الخريطة لإنشاء منطقة.</string>
+    <string name="zone_create_title">منطقة جديدة</string>
+    <string name="zone_name_hint">الاسم (مثال: المستودع، المنزل)</string>
+    <string name="zone_radius_hint">نصف القطر بالمتر (من 50 إلى 50000)</string>
+    <string name="zone_create">إنشاء</string>
+    <string name="zone_created">تم إنشاء المنطقة «%1$s»</string>
+    <string name="zone_item">%1$s · %2$d م</string>
+    <string name="zone_delete_title">حذف المنطقة؟</string>
+    <string name="zone_delete_message">سيتم حذف المنطقة «%1$s» (لن تصلك تنبيهات الدخول والخروج).</string>
+    <string name="zone_deleted">تم حذف المنطقة</string>
+    <string name="zone_invalid_name">أدخل اسمًا</string>
+    <string name="zone_invalid_radius">نصف القطر بين 50 و50000 م</string>
 </resources>

@@ -5,11 +5,14 @@ import com.gpstracker.app.api.model.MarkReadRequest;
 import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.api.model.VehicleHistory;
 import com.gpstracker.app.api.model.VehiclePosition;
+import com.gpstracker.app.api.model.Zone;
+import com.gpstracker.app.api.model.ZoneCreateRequest;
 
 import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
@@ -37,4 +40,15 @@ public interface VehicleApi {
 
     @POST("alerts/mark-read")
     Call<Void> markAlertsRead(@Body MarkReadRequest request);
+
+    // ---------- Zones (géofencing) ----------
+
+    @GET("vehicles/{id}/zones")
+    Call<List<Zone>> zones(@Path("id") int vehicleId);
+
+    @POST("vehicles/{id}/zones")
+    Call<Zone> createZone(@Path("id") int vehicleId, @Body ZoneCreateRequest request);
+
+    @DELETE("zones/{id}")
+    Call<Void> deleteZone(@Path("id") int zoneId);
 }

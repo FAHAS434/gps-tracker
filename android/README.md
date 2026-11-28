@@ -11,6 +11,8 @@
   - trajet du jour en bleu (`GET /vehicles/{id}/history?date=aujourd'hui`)
   - position actuelle (`GET /vehicles/{id}/position`), rafraîchie toutes les **30 s**
   - état (en mouvement / à l'arrêt), heure de la dernière position, distance du jour
+  - **zones** : appui long sur la carte → nom + rayon ; toucher une zone (ou menu ⋮ → Zones)
+    pour la supprimer ; alerte à l'entrée et à la sortie
 
 ## Changer l'URL de l'API
 

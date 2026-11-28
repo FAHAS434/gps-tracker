@@ -24,11 +24,13 @@ import com.gpstracker.app.config.ServerConfig;
 import com.gpstracker.app.util.PositionFormatter;
 
 import org.osmdroid.config.Configuration;
+import org.osmdroid.events.MapEventsReceiver;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.BoundingBox;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.CustomZoomButtonsController;
 import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.MapEventsOverlay;
 import org.osmdroid.views.overlay.Marker;
 import org.osmdroid.views.overlay.Polyline;
 
@@ -77,6 +79,7 @@ public class MapActivity extends AppCompatActivity {
         }
     };
 
+    private ZoneController zones;
     private Call<VehicleHistory> historyCall;
     private Call<VehiclePosition> positionCall;
     private String lastUpdateText;
@@ -104,6 +107,14 @@ public class MapActivity extends AppCompatActivity {
         toolbar.setTitle(name);
         toolbar.setSubtitle(plate);
         toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.inflateMenu(R.menu.menu_map);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_zones) {
+                zones.showList();
+                return true;
+            }
+            return false;
+        });
 
         statusText = findViewById(R.id.statusText);
         detailText = findViewById(R.id.detailText);
@@ -115,6 +126,22 @@ public class MapActivity extends AppCompatActivity {
         map.getZoomController().setVisibility(CustomZoomButtonsController.Visibility.SHOW_AND_FADEOUT);
         map.getController().setZoom(DEFAULT_ZOOM);
         map.getController().setCenter(CASABLANCA);
+
+        // Appui long sur la carte = créer une zone (overlay en 1er : reçoit les gestes
+        // que les autres éléments n'ont pas utilisés)
+        map.getOverlays().add(new MapEventsOverlay(new MapEventsReceiver() {
+            @Override
+            public boolean singleTapConfirmedHelper(GeoPoint p) {
+                return false;
+            }
+
+            @Override
+            public boolean longPressHelper(GeoPoint p) {
+                zones.showCreateDialog(p);
+                return true;
+            }
+        }));
+        zones = new ZoneController(this, map, vehicleId);
 
         // Trajet du jour
         track = new Polyline(map);
@@ -129,6 +156,7 @@ public class MapActivity extends AppCompatActivity {
         map.getOverlays().add(marker);
 
         loadHistory();
+        zones.load();
     }
 
     private void loadHistory() {
