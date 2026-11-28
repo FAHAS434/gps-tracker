@@ -13,6 +13,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.gpstracker.app.R;
+import com.gpstracker.app.demo.DemoBanner;
 import com.gpstracker.app.api.ApiClient;
 import com.gpstracker.app.api.model.AlertItem;
 import com.gpstracker.app.api.model.MarkReadRequest;
@@ -40,6 +41,7 @@ public class AlertsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_alerts);
+        DemoBanner.attach(this);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());

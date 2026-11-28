@@ -14,6 +14,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.gpstracker.app.R;
+import com.gpstracker.app.demo.DemoBanner;
+import com.gpstracker.app.demo.DemoMode;
 import com.gpstracker.app.api.ApiClient;
 import com.gpstracker.app.api.ApiErrors;
 import com.gpstracker.app.api.model.ChangePasswordRequest;
@@ -42,6 +44,7 @@ public class AccountActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_account);
+        DemoBanner.attach(this);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
@@ -57,6 +60,9 @@ public class AccountActivity extends AppCompatActivity {
         progress = findViewById(R.id.progress);
 
         saveButton.setOnClickListener(v -> changePassword());
+        if (DemoMode.isEnabled(this)) {
+            findViewById(R.id.passwordSection).setVisibility(View.GONE); // compte fictif
+        }
         findViewById(R.id.workshopButton).setOnClickListener(v -> WorkshopContact.show(this));
         loadUser();
     }

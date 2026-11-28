@@ -95,6 +95,15 @@
             android:layout_marginTop="24dp"
             android:text="@string/login_button" />
 
+        <!-- Mode démo : sans serveur, 3 véhicules simulés -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/demoButton"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/demo_button" />
+
         <ProgressBar
             android:id="@+id/progress"
             android:layout_width="wrap_content"

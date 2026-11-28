@@ -17,6 +17,8 @@ import com.gpstracker.app.api.ApiClient;
 import com.gpstracker.app.api.model.UserResponse;
 import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.auth.TokenManager;
+import com.gpstracker.app.demo.DemoBanner;
+import com.gpstracker.app.demo.DemoMode;
 import com.gpstracker.app.config.ServerConfig;
 
 import java.util.List;
@@ -51,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
+        DemoBanner.attach(this);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_alerts) {
@@ -165,6 +168,10 @@ public class MainActivity extends AppCompatActivity {
 
     private void logout() {
         tokenManager.clear();
+        if (DemoMode.isEnabled(this)) {
+            DemoMode.setEnabled(this, false); // quitter la démo
+            ApiClient.reset();
+        }
         openLogin();
     }
 

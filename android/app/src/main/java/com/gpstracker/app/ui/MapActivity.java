@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.gpstracker.app.BuildConfig;
 import com.gpstracker.app.R;
+import com.gpstracker.app.demo.DemoBanner;
 import com.gpstracker.app.api.ApiClient;
 import com.gpstracker.app.api.model.Position;
 import com.gpstracker.app.api.model.VehicleHistory;
@@ -99,6 +100,7 @@ public class MapActivity extends AppCompatActivity {
         Configuration.getInstance().setOsmdroidTileCache(new File(osmBase, "tiles"));
 
         setContentView(R.layout.activity_map);
+        DemoBanner.attach(this);
 
         vehicleId = getIntent().getIntExtra(EXTRA_VEHICLE_ID, -1);
         String name = getIntent().getStringExtra(EXTRA_VEHICLE_NAME);

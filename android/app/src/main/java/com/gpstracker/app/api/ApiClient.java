@@ -6,6 +6,8 @@ import com.gpstracker.app.BuildConfig;
 import com.gpstracker.app.auth.TokenManager;
 import com.gpstracker.app.config.ApiConfig;
 import com.gpstracker.app.config.ServerConfig;
+import com.gpstracker.app.demo.DemoInterceptor;
+import com.gpstracker.app.demo.DemoMode;
 
 import java.util.concurrent.TimeUnit;
 
@@ -59,6 +61,7 @@ public final class ApiClient {
 
     private static Retrofit build(Context appContext) {
         TokenManager tokenManager = new TokenManager(appContext);
+        boolean demo = DemoMode.isEnabled(appContext);
 
         OkHttpClient.Builder http = new OkHttpClient.Builder()
                 .connectTimeout(ApiConfig.TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -75,6 +78,11 @@ public final class ApiClient {
                     return chain.proceed(request);
                 });
 
+        if (demo) {
+            // Mode démo : un faux serveur intégré répond, rien ne part sur le réseau
+            http.addInterceptor(new DemoInterceptor());
+        }
+
         if (BuildConfig.DEBUG) {
             // Logs dans Logcat (debug uniquement). Niveau BASIC = sans les headers,
             // donc le token n'apparaît jamais dans les logs.
@@ -84,7 +92,7 @@ public final class ApiClient {
         }
 
         return new Retrofit.Builder()
-                .baseUrl(ServerConfig.getBaseUrl(appContext))
+                .baseUrl(demo ? DemoInterceptor.BASE_URL : ServerConfig.getBaseUrl(appContext))
                 .client(http.build())
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();

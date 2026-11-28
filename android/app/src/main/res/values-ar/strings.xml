@@ -165,4 +165,8 @@
     <string name="password_error_mismatch">كلمتا المرور الجديدتان غير متطابقتين</string>
     <string name="password_error_same">يجب أن تختلف كلمة المرور الجديدة عن الحالية</string>
     <string name="password_error_wrong_current">كلمة المرور الحالية غير صحيحة</string>
+
+    <!-- Mode démo -->
+    <string name="demo_button">تجربة النسخة التجريبية (بدون خادم)</string>
+    <string name="demo_banner">وضع تجريبي · بيانات وهمية · القائمة ⋮ › تسجيل الخروج للخروج</string>
 </resources>

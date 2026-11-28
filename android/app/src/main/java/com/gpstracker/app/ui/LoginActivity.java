@@ -19,6 +19,7 @@ import com.gpstracker.app.api.model.LoginRequest;
 import com.gpstracker.app.api.model.TokenResponse;
 import com.gpstracker.app.auth.TokenManager;
 import com.gpstracker.app.config.ServerConfig;
+import com.gpstracker.app.demo.DemoMode;
 import com.gpstracker.app.util.LoginValidator;
 
 import retrofit2.Call;
@@ -61,6 +62,7 @@ public class LoginActivity extends AppCompatActivity {
 
         loginButton.setOnClickListener(v -> attemptLogin());
         findViewById(R.id.languageButton).setOnClickListener(v -> LanguageHelper.showPicker(this));
+        findViewById(R.id.demoButton).setOnClickListener(v -> startDemo());
         // Réglage caché : appui long sur le titre
         findViewById(R.id.appTitle).setOnLongClickListener(v -> {
             ServerDialog.show(this);
@@ -128,6 +130,14 @@ public class LoginActivity extends AppCompatActivity {
                 showError(getString(R.string.error_network, ServerConfig.getBaseUrl(LoginActivity.this)));
             }
         });
+    }
+
+    /** Mode démo : 3 véhicules simulés, aucun serveur nécessaire. */
+    private void startDemo() {
+        DemoMode.setEnabled(this, true);
+        ApiClient.reset();
+        tokenManager.saveToken("demo-token", 30L * 24 * 3600);
+        openMain();
     }
 
     private void openMain() {

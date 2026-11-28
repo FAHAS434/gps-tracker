@@ -2,6 +2,10 @@
 
 - minSdk 26 (Android 8.0), targetSdk 35
 - Langues : **français** (par défaut) et **arabe** (mise en page de droite à gauche)
+- **Mode démo** (bouton « Essayer la démo » sur l'écran de connexion) : **sans serveur**,
+  3 véhicules simulés autour de Casablanca (carte, historique, alertes, zones, moteur).
+  Bandeau orange « MODE DÉMO ». Menu ⋮ › Se déconnecter pour quitter. Le fond de carte
+  (OpenStreetMap) demande quand même Internet.
 - **Connexion** → `POST /auth/login` → token JWT gardé **chiffré** sur le téléphone
 - **Mes véhicules** → nom + rôle (`GET /auth/me`) et liste (`GET /vehicles`),
   tirer vers le bas pour recharger, menu ⋮ → Se déconnecter
@@ -60,6 +64,11 @@ app/src/main/java/com/gpstracker/app/
 │   ├── MapActivity.java         # carte : position + trajet du jour
 │   ├── LanguageHelper.java      # choix de la langue (français / arabe)
 │   └── ServerDialog.java        # fenêtre cachée : adresse du serveur
+├── demo/                        # mode démo : faux serveur intégré (intercepteur OkHttp)
+│   ├── DemoSimulation.java      # positions simulées (même logique que le backend)
+│   ├── DemoBackend.java         # répond aux routes de l'API (testé avec JUnit)
+│   ├── DemoInterceptor.java     # branche DemoBackend sur Retrofit
+│   └── DemoMode.java, DemoBanner.java
 └── util/
     ├── LoginValidator.java      # vérification du formulaire (testée avec JUnit)
     ├── PositionFormatter.java   # heure, vitesse, distance (testée avec JUnit)
