@@ -58,6 +58,11 @@ class Settings(BaseSettings):
     app_download_url: str = ""   # lien HTTPS direct vers l'APK
     app_release_notes: str = ""
 
+    # Écoute à distance : texte de la commande envoyée au boîtier (commande Traccar "custom").
+    # {phone} = numéro du client. GT06 et compatibles : "MONITOR,{phone}#" ; à adapter si
+    # votre modèle de boîtier attend un autre texte (voir sa notice SMS).
+    listen_command_template: str = "MONITOR,{phone}#"
+
     # Adresses (géocodage inverse) : Nominatim / OpenStreetMap.
     # Règles d'usage : 1 requête/s max, User-Agent identifiable, cache obligatoire.
     geocoding_enabled: bool = True

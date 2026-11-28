@@ -17,8 +17,10 @@ from app.routers import (
     auth,
     fleet,
     health,
+    listen,
     reports,
     share,
+    stats,
     users,
     vehicle_day,
     vehicle_requests,
@@ -89,3 +91,5 @@ app.include_router(reports.router)
 app.include_router(vehicle_requests.router)
 app.include_router(fleet.router)
 app.include_router(vehicle_day.router)
+app.include_router(listen.router)
+app.include_router(stats.router)

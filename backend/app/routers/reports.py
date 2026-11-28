@@ -10,7 +10,7 @@ from app.dependencies import get_current_user
 from app.models.user import User
 from app.routers.vehicles import _get_vehicle_for_user
 from app.schemas.report import DailyReportOut, DayRow, MonthlyReportOut, MonthRow
-from app.services import positions
+from app.services import fuel, positions
 from app.services.report_pdf import daily_report_pdf
 from app.services.reports import days_stats, month_bounds
 
@@ -30,13 +30,17 @@ def _parse_month(value: str) -> tuple[int, int]:
 def _daily(vehicle, month: str) -> DailyReportOut:
     year, m = _parse_month(month)
     rows = days_stats(vehicle, *month_bounds(year, m))
+    total_km = sum(r.distance_km for r in rows)
     return DailyReportOut(
         vehicle_id=vehicle.id, vehicle_name=vehicle.name, plate=vehicle.plate, month=f"{year:04d}-{m:02d}",
         simulated=settings.simulation,
         total_km=round(sum(r.distance_km for r in rows), 1),
         total_driving_minutes=sum(r.driving_minutes for r in rows),
+        total_fuel_liters=fuel.liters(vehicle, total_km),
+        total_fuel_cost_dh=fuel.cost_dh(vehicle, total_km),
         days=[DayRow(date=r.day, distance_km=r.distance_km, driving_minutes=r.driving_minutes,
-                     max_speed_kmh=r.max_speed_kmh) for r in rows],
+                     max_speed_kmh=r.max_speed_kmh, fuel_liters=fuel.liters(vehicle, r.distance_km),
+                     fuel_cost_dh=fuel.cost_dh(vehicle, r.distance_km)) for r in rows],
     )
 
 
@@ -87,9 +91,12 @@ def monthly_report(
     months = []
     for m in range(1, last_month + 1):
         in_month = [r for r in rows if r.day.month == m]
+        km = sum(r.distance_km for r in in_month)
         months.append(MonthRow(
             month=f"{year:04d}-{m:02d}",
-            distance_km=round(sum(r.distance_km for r in in_month), 1),
+            distance_km=round(km, 1),
+            fuel_liters=fuel.liters(vehicle, km),
+            fuel_cost_dh=fuel.cost_dh(vehicle, km),
             driving_minutes=sum(r.driving_minutes for r in in_month),
             max_speed_kmh=max((r.max_speed_kmh for r in in_month), default=0.0),
         ))
@@ -98,5 +105,7 @@ def monthly_report(
         simulated=settings.simulation,
         total_km=round(sum(m.distance_km for m in months), 1),
         total_driving_minutes=sum(m.driving_minutes for m in months),
+        total_fuel_liters=fuel.liters(vehicle, sum(m.distance_km for m in months)),
+        total_fuel_cost_dh=fuel.cost_dh(vehicle, sum(m.distance_km for m in months)),
         months=months,
     )

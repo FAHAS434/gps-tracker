@@ -103,6 +103,18 @@ describe("Véhicules : limite de vitesse", () => {
     expect(calls.find((c) => c.method === "PATCH").body).toEqual({ speed_limit_kmh: 80 });
   });
 
+  it("active l'écoute à distance d'un véhicule", async () => {
+    loggedInAsAdmin();
+    const calls = mockApi({ ...base, "PATCH /vehicles/1": (body) => [200, { ...VEHICLES[0], ...body }] });
+    renderApp("/vehicles");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Modifier Dacia A-1" }));
+    await user.click(screen.getByLabelText("Le boîtier supporte l'écoute"));
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(await screen.findByText("Oui")).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "PATCH").body).toEqual({ supports_listen: true });
+  });
+
   it("refuse une limite hors 10-250", async () => {
     loggedInAsAdmin();
     const calls = mockApi(base);

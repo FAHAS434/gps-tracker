@@ -150,8 +150,10 @@ class TraccarClient:
                     "daily": str(daily).lower()},
         ) or []
 
-    def send_command(self, imei: str, command_type: str) -> Any:
-        """Envoie une commande au traceur (ex. engineStop / engineResume)."""
-        return self._request(
-            "POST", "/commands/send", json={"deviceId": self.device_id(imei), "type": command_type}
-        )
+    def send_command(self, imei: str, command_type: str, attributes: dict | None = None) -> Any:
+        """Envoie une commande au traceur (ex. engineStop / engineResume, ou "custom"
+        avec attributes={"data": "MONITOR,+2126...#"})."""
+        body: dict[str, Any] = {"deviceId": self.device_id(imei), "type": command_type}
+        if attributes:
+            body["attributes"] = attributes
+        return self._request("POST", "/commands/send", json=body)

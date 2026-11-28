@@ -141,7 +141,8 @@ def update_vehicle(
 
     # Les champs obligatoires ne peuvent pas être mis à null
     for field, value in changes.items():
-        if value is None and field not in ("speed_limit_kmh", "brand", "model"):  # champs facultatifs
+        if value is None and field not in ("speed_limit_kmh", "brand", "model",
+                                           "fuel_consumption_l100", "fuel_price_dh"):  # facultatifs
             raise HTTPException(
                 status_code=422,
                 detail=f"Le champ '{field}' ne peut pas être vide",

@@ -8,6 +8,8 @@ class DayRow(BaseModel):
     distance_km: float
     driving_minutes: int
     max_speed_kmh: float
+    fuel_liters: float | None = None     # null = consommation non réglée
+    fuel_cost_dh: float | None = None    # null = consommation ou prix non réglés
 
 
 class MonthRow(BaseModel):
@@ -15,6 +17,8 @@ class MonthRow(BaseModel):
     distance_km: float
     driving_minutes: int
     max_speed_kmh: float
+    fuel_liters: float | None = None
+    fuel_cost_dh: float | None = None
 
 
 class DailyReportOut(BaseModel):
@@ -25,6 +29,8 @@ class DailyReportOut(BaseModel):
     simulated: bool
     total_km: float
     total_driving_minutes: int
+    total_fuel_liters: float | None = None
+    total_fuel_cost_dh: float | None = None
     days: list[DayRow]
 
 
@@ -36,4 +42,6 @@ class MonthlyReportOut(BaseModel):
     simulated: bool
     total_km: float
     total_driving_minutes: int
+    total_fuel_liters: float | None = None
+    total_fuel_cost_dh: float | None = None
     months: list[MonthRow]

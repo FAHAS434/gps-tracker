@@ -15,6 +15,11 @@ STATEMENTS = [
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20)",
     "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS brand VARCHAR(50)",
     "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS model VARCHAR(50)",
+    # Écoute à distance + consommation estimée
+    "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS supports_listen BOOLEAN NOT NULL DEFAULT false",
+    "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS fuel_consumption_l100 DOUBLE PRECISION",
+    "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS fuel_price_dh DOUBLE PRECISION",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS listen_consent_at TIMESTAMP WITH TIME ZONE",
 ]
 
 

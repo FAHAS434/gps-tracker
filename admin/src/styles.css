@@ -111,3 +111,10 @@ tfoot td { font-weight: 700; background: #f3f6fa; }
 /* Demandes */
 .badge-done { background: var(--success-bg); color: var(--success); }
 a.btn { text-decoration: none; display: inline-block; }
+
+/* Case à cocher dans un formulaire (ex. « supporte l'écoute ») */
+label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}

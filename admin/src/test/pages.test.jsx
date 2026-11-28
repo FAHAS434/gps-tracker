@@ -116,7 +116,7 @@ describe("Page Véhicules", () => {
 
     expect(await screen.findByText(/Véhicule « Clio »/)).toBeInTheDocument();
     expect(calls.find((c) => c.method === "POST").body).toEqual({
-      name: "Clio", plate: "777-H-6", imei: "359710000000009", user_id: 3, speed_limit_kmh: 90,
+      name: "Clio", plate: "777-H-6", imei: "359710000000009", user_id: 3, speed_limit_kmh: 90, supports_listen: false,
     });
   });
 

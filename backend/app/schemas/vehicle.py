@@ -16,6 +16,9 @@ Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, ma
 
 # Limite de vitesse (alerte de survitesse) : 10 à 250 km/h, ou null = pas d'alerte
 SpeedLimit = Annotated[int, Field(ge=10, le=250)]
+# Consommation : 1 à 60 L/100 km ; prix du litre : 1 à 100 DH
+Consumption = Annotated[float, Field(ge=1, le=60)]
+FuelPrice = Annotated[float, Field(ge=1, le=100)]
 
 
 class VehicleCreate(BaseModel):
@@ -26,6 +29,7 @@ class VehicleCreate(BaseModel):
     speed_limit_kmh: SpeedLimit | None = None
     brand: Short | None = None   # marque
     model: Short | None = None   # modèle
+    supports_listen: bool = False  # le boîtier sait faire l'écoute à distance
 
 
 class VehicleUpdate(BaseModel):
@@ -38,6 +42,16 @@ class VehicleUpdate(BaseModel):
     speed_limit_kmh: SpeedLimit | None = None
     brand: Short | None = None
     model: Short | None = None
+    supports_listen: bool | None = None
+    fuel_consumption_l100: Consumption | None = None
+    fuel_price_dh: FuelPrice | None = None
+
+
+class FuelSettings(BaseModel):
+    """Réglage de la consommation estimée (null = effacer)."""
+
+    fuel_consumption_l100: Consumption | None = None
+    fuel_price_dh: FuelPrice | None = None
 
 
 class VehicleOut(BaseModel):
@@ -51,3 +65,6 @@ class VehicleOut(BaseModel):
     speed_limit_kmh: int | None = None
     brand: str | None = None
     model: str | None = None
+    supports_listen: bool = False
+    fuel_consumption_l100: float | None = None
+    fuel_price_dh: float | None = None
