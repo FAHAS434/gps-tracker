@@ -12,25 +12,30 @@
 
 ## Changer l'URL de l'API
 
-Un seul fichier : `app/src/main/java/com/gpstracker/app/config/ApiConfig.java`
+**Sans recompiler (dans l'app)** : écran de connexion → **appui long sur le titre
+« GPS Tracker »** → saisir l'adresse → Enregistrer. Le bouton « Par défaut » revient
+à la valeur d'`ApiConfig`. Changer de serveur déconnecte l'utilisateur.
 
-| Cas                            | `BASE_URL`                      |
-|--------------------------------|---------------------------------|
-| Émulateur Android Studio       | `http://10.0.2.2:8000/` (défaut)|
-| Téléphone réel, même Wi-Fi     | `http://192.168.1.XX:8000/`     |
-| Production                     | `https://api.mon-domaine.com/`  |
+**Valeur par défaut** : `app/src/main/java/com/gpstracker/app/config/ApiConfig.java`
 
-Pour un téléphone réel : trouver l'IP du PC avec `ipconfig`, puis lancer l'API avec
-`uvicorn app.main:app --host 0.0.0.0` (et autoriser Python dans le pare-feu Windows).
+| Cas                            | Adresse                                   |
+|--------------------------------|-------------------------------------------|
+| Render (défaut)                | `https://gps-tracker-api.onrender.com/`   |
+| Émulateur Android Studio       | `http://10.0.2.2:8000/`                   |
+| Téléphone réel + PC, même Wi-Fi| `http://192.168.1.XX:8000/`               |
 
-> HTTP en clair est autorisé **uniquement en debug** (`src/debug/res/xml/network_security_config.xml`).
-> La version release exige HTTPS.
+> Délai réseau : 60 s. Sur le plan gratuit de Render, le serveur dort après 15 min
+> sans visite : le premier appel peut prendre ~50 s.
+>
+> HTTP en clair (`http://`) est autorisé **uniquement en debug**. La version release exige HTTPS.
 
 ## Structure
 
 ```
 app/src/main/java/com/gpstracker/app/
-├── config/ApiConfig.java        # URL de l'API (seul fichier à modifier)
+├── config/
+│   ├── ApiConfig.java           # URL par défaut de l'API
+│   └── ServerConfig.java        # URL choisie dans l'app (réglage caché)
 ├── api/
 │   ├── ApiClient.java           # Retrofit + ajout automatique du token
 │   ├── AuthApi.java             # /auth/login, /auth/me
@@ -42,10 +47,12 @@ app/src/main/java/com/gpstracker/app/
 │   ├── MainActivity.java        # liste des véhicules
 │   ├── VehicleAdapter.java      # une carte par véhicule dans la liste
 │   ├── MapActivity.java         # carte : position + trajet du jour
-│   └── LanguageHelper.java      # choix de la langue (français / arabe)
+│   ├── LanguageHelper.java      # choix de la langue (français / arabe)
+│   └── ServerDialog.java        # fenêtre cachée : adresse du serveur
 └── util/
     ├── LoginValidator.java      # vérification du formulaire (testée avec JUnit)
-    └── PositionFormatter.java   # heure, vitesse, distance (testée avec JUnit)
+    ├── PositionFormatter.java   # heure, vitesse, distance (testée avec JUnit)
+    └── ServerUrl.java           # vérification de l'adresse du serveur (testée)
 ```
 
 ## Récupérer l'APK sans rien installer

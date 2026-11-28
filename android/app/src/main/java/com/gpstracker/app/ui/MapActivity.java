@@ -20,6 +20,7 @@ import com.gpstracker.app.api.model.Position;
 import com.gpstracker.app.api.model.VehicleHistory;
 import com.gpstracker.app.api.model.VehiclePosition;
 import com.gpstracker.app.auth.TokenManager;
+import com.gpstracker.app.config.ServerConfig;
 import com.gpstracker.app.util.PositionFormatter;
 
 import org.osmdroid.config.Configuration;
@@ -151,7 +152,7 @@ public class MapActivity extends AppCompatActivity {
             public void onFailure(@NonNull Call<VehicleHistory> call, @NonNull Throwable t) {
                 if (!call.isCanceled()) {
                     progress.setVisibility(View.GONE);
-                    statusText.setText(R.string.error_network);
+                    statusText.setText(getString(R.string.error_network, ServerConfig.getBaseUrl(MapActivity.this)));
                 }
             }
         });
@@ -191,7 +192,7 @@ public class MapActivity extends AppCompatActivity {
             @Override
             public void onFailure(@NonNull Call<VehiclePosition> call, @NonNull Throwable t) {
                 if (!call.isCanceled()) {
-                    statusText.setText(R.string.error_network);
+                    statusText.setText(getString(R.string.error_network, ServerConfig.getBaseUrl(MapActivity.this)));
                 }
             }
         });

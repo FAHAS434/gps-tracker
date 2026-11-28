@@ -18,6 +18,7 @@ import com.gpstracker.app.api.ApiClient;
 import com.gpstracker.app.api.model.LoginRequest;
 import com.gpstracker.app.api.model.TokenResponse;
 import com.gpstracker.app.auth.TokenManager;
+import com.gpstracker.app.config.ServerConfig;
 import com.gpstracker.app.util.LoginValidator;
 
 import retrofit2.Call;
@@ -60,6 +61,11 @@ public class LoginActivity extends AppCompatActivity {
 
         loginButton.setOnClickListener(v -> attemptLogin());
         findViewById(R.id.languageButton).setOnClickListener(v -> LanguageHelper.showPicker(this));
+        // Réglage caché : appui long sur le titre
+        findViewById(R.id.appTitle).setOnLongClickListener(v -> {
+            ServerDialog.show(this);
+            return true;
+        });
         // Touche "OK" du clavier dans le champ mot de passe = se connecter
         passwordInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -119,7 +125,7 @@ public class LoginActivity extends AppCompatActivity {
                     return;
                 }
                 setLoading(false);
-                showError(getString(R.string.error_network));
+                showError(getString(R.string.error_network, ServerConfig.getBaseUrl(LoginActivity.this)));
             }
         });
     }

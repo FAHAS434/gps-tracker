@@ -14,7 +14,7 @@
     <string name="error_email_invalid">Email invalide</string>
     <string name="error_password_empty">Saisissez votre mot de passe</string>
     <string name="error_bad_credentials">Email ou mot de passe incorrect</string>
-    <string name="error_network">Impossible de joindre le serveur. Vérifiez votre connexion et l\'URL dans ApiConfig.java.</string>
+    <string name="error_network">Impossible de joindre le serveur (%1$s). Vérifiez votre connexion. Un serveur en veille peut mettre une minute à répondre.</string>
     <string name="error_server">Erreur du serveur (code %1$d)</string>
 
     <!-- Écran principal -->
@@ -61,4 +61,14 @@
     <!-- Noms des langues : toujours écrits dans leur propre langue -->
     <string name="language_french" translatable="false">Français</string>
     <string name="language_arabic" translatable="false">العربية</string>
+
+    <!-- Réglage caché de l'adresse du serveur (appui long sur le titre) -->
+    <string name="server_title">Adresse du serveur</string>
+    <string name="server_hint">https://mon-api.onrender.com</string>
+    <string name="server_default">Par défaut : %1$s</string>
+    <string name="server_save">Enregistrer</string>
+    <string name="server_cancel">Annuler</string>
+    <string name="server_reset">Par défaut</string>
+    <string name="server_invalid">Adresse invalide (ex. https://mon-api.onrender.com)</string>
+    <string name="server_changed">Serveur : %1$s</string>
 </resources>

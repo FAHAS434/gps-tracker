@@ -15,7 +15,7 @@
     <string name="error_email_invalid">بريد إلكتروني غير صالح</string>
     <string name="error_password_empty">أدخل كلمة المرور</string>
     <string name="error_bad_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة</string>
-    <string name="error_network">تعذّر الاتصال بالخادم. تحقق من اتصالك ومن العنوان في ApiConfig.java.</string>
+    <string name="error_network">تعذّر الاتصال بالخادم (%1$s). تحقق من اتصالك. قد يستغرق الخادم في وضع السكون دقيقة للرد.</string>
     <string name="error_server">خطأ في الخادم (الرمز %1$d)</string>
 
     <!-- Écran principal -->
@@ -72,4 +72,14 @@
     <!-- Langue -->
     <string name="language">اللغة</string>
     <string name="language_system">لغة الهاتف</string>
+
+    <!-- Réglage caché de l'adresse du serveur -->
+    <string name="server_title">عنوان الخادم</string>
+    <string name="server_hint">https://mon-api.onrender.com</string>
+    <string name="server_default">الافتراضي: %1$s</string>
+    <string name="server_save">حفظ</string>
+    <string name="server_cancel">إلغاء</string>
+    <string name="server_reset">الافتراضي</string>
+    <string name="server_invalid">عنوان غير صالح (مثال: https://mon-api.onrender.com)</string>
+    <string name="server_changed">الخادم: %1$s</string>
 </resources>

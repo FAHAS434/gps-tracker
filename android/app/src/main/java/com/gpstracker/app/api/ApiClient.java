@@ -5,6 +5,7 @@ import android.content.Context;
 import com.gpstracker.app.BuildConfig;
 import com.gpstracker.app.auth.TokenManager;
 import com.gpstracker.app.config.ApiConfig;
+import com.gpstracker.app.config.ServerConfig;
 
 import java.util.concurrent.TimeUnit;
 
@@ -22,6 +23,13 @@ public final class ApiClient {
     private static volatile VehicleApi vehicleApi;
 
     private ApiClient() {
+    }
+
+    /** À appeler après un changement d'adresse du serveur : le client sera recréé. */
+    public static synchronized void reset() {
+        retrofit = null;
+        authApi = null;
+        vehicleApi = null;
     }
 
     public static AuthApi auth(Context context) {
@@ -76,7 +84,7 @@ public final class ApiClient {
         }
 
         return new Retrofit.Builder()
-                .baseUrl(ApiConfig.BASE_URL)
+                .baseUrl(ServerConfig.getBaseUrl(appContext))
                 .client(http.build())
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();

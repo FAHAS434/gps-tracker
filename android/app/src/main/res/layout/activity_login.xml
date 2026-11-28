@@ -23,7 +23,9 @@
             android:text="@string/language"
             app:icon="@drawable/ic_language" />
 
+        <!-- Appui LONG sur le titre = réglage caché de l'adresse du serveur -->
         <TextView
+            android:id="@+id/appTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/app_name"

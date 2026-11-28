@@ -17,6 +17,7 @@ import com.gpstracker.app.api.ApiClient;
 import com.gpstracker.app.api.model.UserResponse;
 import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.auth.TokenManager;
+import com.gpstracker.app.config.ServerConfig;
 
 import java.util.List;
 
@@ -131,7 +132,7 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 swipeRefresh.setRefreshing(false);
-                showMessage(getString(R.string.error_network));
+                showMessage(getString(R.string.error_network, ServerConfig.getBaseUrl(MainActivity.this)));
             }
         });
     }
