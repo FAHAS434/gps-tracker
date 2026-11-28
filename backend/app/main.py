@@ -16,6 +16,7 @@ from app.routers import (
     app_version,
     auth,
     fleet,
+    guard,
     health,
     listen,
     reports,
@@ -29,6 +30,7 @@ from app.routers import (
 )
 from app.routers import engine as engine_router  # « engine » = déjà la connexion à la base
 from app.services import zones as _zones_detection  # noqa: F401  (active les alertes de zones)
+from app.services import guard as _guard_detection  # noqa: F401  (active le Mode Garde)
 from app.services.alerts import check_all
 
 logger = logging.getLogger("uvicorn.error")
@@ -93,3 +95,4 @@ app.include_router(fleet.router)
 app.include_router(vehicle_day.router)
 app.include_router(listen.router)
 app.include_router(stats.router)
+app.include_router(guard.router)

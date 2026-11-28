@@ -63,6 +63,19 @@ class Settings(BaseSettings):
     # votre modèle de boîtier attend un autre texte (voir sa notice SMS).
     listen_command_template: str = "MONITOR,{phone}#"
 
+    # Notifications push (Firebase Cloud Messaging, API HTTP v1) : contenu COMPLET du fichier
+    # JSON du "compte de service" Firebase (secret : à mettre dans les variables secrètes de
+    # Render, jamais dans le dépôt). Vide = pas de push (l'alerte reste visible dans l'app).
+    fcm_service_account_json: str = ""
+
+    # Mode Garde : déplacement qui déclenche l'alerte (mètres depuis le point de garde)
+    guard_distance_m: float = 100.0
+    # Alarme SMS du boîtier (commandes Traccar "custom", "|" = plusieurs commandes à la suite).
+    # {phone} = numéro du client. Valeurs pour GT06 et compatibles : À VÉRIFIER dans la notice
+    # SMS de votre modèle de boîtier.
+    guard_sms_on_template: str = "SOS,A,{phone}#|ACCALM,ON,1#"
+    guard_sms_off_template: str = "ACCALM,OFF#"
+
     # Adresses (géocodage inverse) : Nominatim / OpenStreetMap.
     # Règles d'usage : 1 requête/s max, User-Agent identifiable, cache obligatoire.
     geocoding_enabled: bool = True

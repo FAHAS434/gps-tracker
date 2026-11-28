@@ -378,4 +378,37 @@
     <string name="reports_total_fuel">الوقود التقديري: %1$s</string>
     <!-- Admin : option du boîtier -->
     <string name="admin_vehicle_listen">الجهاز يدعم الاستماع عن بعد</string>
+
+    <!-- Mode Garde (anti-vol) -->
+    <string name="guard_button_off">وضع الحراسة: متوقف</string>
+    <string name="guard_button_on">وضع الحراسة: مفعّل (مراقبة)</string>
+    <string name="guard_button_triggered">وضع الحراسة: إنذار!</string>
+    <string name="guard_arm_title">تفعيل وضع الحراسة؟</string>
+    <string name="guard_arm_message">تنبيه فوري إذا تم تشغيل المحرك أو ابتعدت المركبة أكثر من %1$d م عن موقعها الحالي.</string>
+    <string name="guard_no_push">الإشعارات غير مُعدّة: يظهر التنبيه عندما يكون التطبيق مفتوحًا.</string>
+    <string name="guard_sms_option">الجهاز يرسل لي أيضًا رسالة SMS إنذار عند تشغيل المحرك</string>
+    <string name="guard_arm">تفعيل</string>
+    <string name="guard_disarm">إيقاف وضع الحراسة</string>
+    <string name="guard_sms_enable">تفعيل إنذار SMS من الجهاز</string>
+    <string name="guard_sms_disable">إيقاف إنذار SMS من الجهاز</string>
+    <string name="guard_journal">السجل</string>
+    <string name="guard_journal_title">سجل وضع الحراسة</string>
+    <string name="guard_journal_empty">لا توجد أحداث حتى الآن.</string>
+    <string name="guard_armed">تم تفعيل وضع الحراسة: سيتم تنبيهك إذا تحركت المركبة.</string>
+    <string name="guard_disarmed">تم إيقاف وضع الحراسة.</string>
+    <string name="guard_sms_enabled">تم تفعيل إنذار SMS من الجهاز</string>
+    <string name="guard_sms_disabled">تم إيقاف إنذار SMS من الجهاز</string>
+    <string name="guard_event_armed">تفعيل وضع الحراسة</string>
+    <string name="guard_event_disarmed">إيقاف وضع الحراسة</string>
+    <string name="guard_event_triggered">إنذار: %1$s</string>
+    <string name="guard_reason_ignition">تشغيل المحرك</string>
+    <string name="guard_reason_movement">تحرك لأكثر من 100 م</string>
+    <string name="guard_alert_title">مركبتك بدأت بالتحرك!</string>
+    <string name="guard_alert_body">%1$s (%2$s): %3$s</string>
+    <string name="guard_alarm_message">وضع الحراسة: %1$s على الساعة %2$s.\n\nماذا تريد أن تفعل؟</string>
+    <string name="guard_action_map">عرض على الخريطة</string>
+    <string name="guard_action_engine">إيقاف المحرك</string>
+    <string name="guard_action_workshop">الاتصال بالورشة</string>
+    <string name="guard_channel_name">تنبيهات ضد السرقة (وضع الحراسة)</string>
+    <string name="guard_channel_description">مركبتك تحركت بينما وضع الحراسة مفعّل</string>
 </resources>

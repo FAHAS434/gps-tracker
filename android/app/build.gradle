@@ -10,6 +10,11 @@ def appVersionName = (project.findProperty('versionName') ?: '0.1.0').toString()
 // Signature release : clé fournie par le workflow (secrets GitHub), jamais dans le dépôt
 def releaseKeystore = System.getenv('ANDROID_KEYSTORE_PATH')
 
+// Notifications push (Firebase Cloud Messaging) : identifiants de l'app Android Firebase,
+// lus dans les secrets GitHub (variables d'environnement) au moment du build.
+// Vides = app construite sans push (tout le reste fonctionne ; alertes visibles dans l'app).
+def firebase = { String name -> (System.getenv(name) ?: project.findProperty(name) ?: '').toString().trim() }
+
 android {
     namespace 'com.gpstracker.app'
     compileSdk 35
@@ -22,6 +27,11 @@ android {
         versionName appVersionName
 
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+
+        buildConfigField 'String', 'FIREBASE_APP_ID', "\"${firebase('FIREBASE_APP_ID')}\""
+        buildConfigField 'String', 'FIREBASE_API_KEY', "\"${firebase('FIREBASE_API_KEY')}\""
+        buildConfigField 'String', 'FIREBASE_PROJECT_ID', "\"${firebase('FIREBASE_PROJECT_ID')}\""
+        buildConfigField 'String', 'FIREBASE_SENDER_ID', "\"${firebase('FIREBASE_SENDER_ID')}\""
     }
 
     signingConfigs {
@@ -74,6 +84,10 @@ dependencies {
     implementation 'com.squareup.retrofit2:retrofit:2.11.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
     implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+
+    // Notifications push (Firebase Cloud Messaging), initialisé dans le code (pas de google-services.json)
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-messaging'
 
     // Tests unitaires (JVM)
     testImplementation 'junit:junit:4.13.2'

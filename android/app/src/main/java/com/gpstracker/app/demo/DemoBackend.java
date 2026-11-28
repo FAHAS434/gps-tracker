@@ -110,7 +110,7 @@ public class DemoBackend {
     private boolean admin;
 
     private static final List<String> ALERT_TYPES =
-            Arrays.asList("ignition_on", "overspeed", "power_cut", "geofence_enter", "geofence_exit");
+            Arrays.asList("ignition_on", "overspeed", "power_cut", "geofence_enter", "geofence_exit", "guard");
     private static final int OVERSPEED_HYSTERESIS = 5;
     private static final DateTimeFormatter ISO = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
@@ -207,6 +207,9 @@ public class DemoBackend {
             if (is(method, "POST", p, "auth", "change-password")) {
                 return error(409, "Indisponible en mode démo");
             }
+            if (method.equals("POST") && p[0].equals("devices")) {
+                return new Reply(204, ""); // démo : pas de notifications push
+            }
             if (is(method, "GET", p, "vehicles")) {
                 List<Object> list = new ArrayList<>();
                 for (DemoVehicle v : visibleVehicles()) {
@@ -245,10 +248,18 @@ public class DemoBackend {
                 String action = p.length >= 3 ? p[2] : "";
                 if (SILENT_IMEI.equals(v.imei) && (action.equals("position") || action.equals("history")
                         || action.equals("status") || action.equals("trips") || action.equals("speed")
-                        || action.equals("mileage"))) {
+                        || action.equals("mileage") || (action.equals("guard") && method.equals("POST")
+                        && p.length == 3))) {
                     return error(404, "Aucune position reçue de ce traceur pour l'instant");
                 }
+                if (action.equals("guard") && p.length == 4 && p[3].equals("sms-alarm") && method.equals("POST")) {
+                    return smsAlarm(v, body, now);
+                }
                 switch (method + " " + action) {
+                    case "GET guard":
+                        return ok(guardJson(v, now));
+                    case "POST guard":
+                        return setGuard(v, body, now);
                     case "GET ":
                         return ok(vehicleJson(v));
                     case "GET position":
@@ -448,6 +459,14 @@ public class DemoBackend {
                                 null, z.name));
                     }
                 }
+            }
+        }
+        // Mode Garde : déclenchements
+        for (DemoVehicle v : visibleVehicles()) {
+            DemoGuard g = guards.get(v.id);
+            if (g != null) {
+                evaluateGuard(v, g, now);
+                alerts.addAll(g.alerts);
             }
         }
         // Plus récentes d'abord
@@ -1037,6 +1056,135 @@ public class DemoBackend {
 
     private static Double number(JsonObject o, String key) {
         return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsDouble() : null;
+    }
+
+    // ------------------------------------------------------------------ Mode Garde
+
+    static final class DemoGuard {
+        boolean enabled;
+        ZonedDateTime since;
+        double latitude;
+        double longitude;
+        ZonedDateTime triggeredAt;
+        boolean sms;
+        final List<Map<String, Object>> events = new ArrayList<>();
+        final List<Map<String, Object>> alerts = new ArrayList<>();
+    }
+
+    /** Démo : si le véhicule reste garé, un démarrage est simulé 1 min après l'activation. */
+    static final long DEMO_TRIGGER_SECONDS = 60;
+    private final Map<Integer, DemoGuard> guards = new HashMap<>();
+    private int nextGuardEventId = 1;
+
+    private DemoGuard guardOf(DemoVehicle v) {
+        return guards.computeIfAbsent(v.id, k -> new DemoGuard());
+    }
+
+    private void guardEvent(DemoGuard g, String kind, String reason, String detail, DemoSimulation.Point pt,
+                            Double distance, ZonedDateTime at) {
+        Map<String, Object> e = map("id", nextGuardEventId++, "kind", kind, "reason", reason, "detail", detail,
+                "user_email", user(currentUserId()).email, "created_at", ISO.format(at));
+        if (pt != null) {
+            e.put("latitude", pt.latitude);
+            e.put("longitude", pt.longitude);
+            e.put("speed_kmh", pt.speedKmh);
+        }
+        if (distance != null) {
+            e.put("distance_m", (double) Math.round(distance));
+        }
+        g.events.add(0, e);
+    }
+
+    /** Contact allumé OU déplacement > 100 m depuis l'activation : une alerte par activation. */
+    private void evaluateGuard(DemoVehicle v, DemoGuard g, ZonedDateTime now) {
+        if (!g.enabled || g.triggeredAt != null) {
+            return;
+        }
+        List<DemoSimulation.Point> points = new ArrayList<>();
+        if (g.since.toLocalDate().isBefore(now.toLocalDate())) {
+            points.addAll(DemoSimulation.day(v.imei, g.since.toLocalDate(), now.getZone()));
+        }
+        points.addAll(DemoSimulation.history(v.imei, now.toLocalDate(), now));
+        for (DemoSimulation.Point pt : points) {
+            if (!pt.time.isAfter(g.since)) {
+                continue;
+            }
+            double dist = DemoSimulation.distanceKm(g.latitude, g.longitude, pt.latitude, pt.longitude) * 1000;
+            if (pt.ignition || dist > 100) {
+                triggerGuard(v, g, pt, pt.ignition ? "ignition" : "movement", dist, pt.time, null);
+                return;
+            }
+        }
+        if (!now.isBefore(g.since.plusSeconds(DEMO_TRIGGER_SECONDS))) {
+            triggerGuard(v, g, DemoSimulation.latest(v.imei, now), "ignition", 0, now,
+                    "Démo : démarrage simulé 1 min après l'activation (aucune notification push en démo)");
+        }
+    }
+
+    private void triggerGuard(DemoVehicle v, DemoGuard g, DemoSimulation.Point pt, String reason, double dist,
+                              ZonedDateTime at, String detail) {
+        g.triggeredAt = at;
+        String why = reason.equals("ignition") ? "contact allumé" : "déplacé de " + Math.round(dist) + " m";
+        String text = "Votre véhicule a démarré ! " + v.name + " (" + v.plate + ") : " + why;
+        guardEvent(g, "triggered", reason, detail != null ? detail : "Mode démo : aucune notification push",
+                pt, dist, at);
+        Map<String, Object> a = alert(v, "guard", pt, text, null, null);
+        a.put("occurred_at", ISO.format(at));
+        g.alerts.add(a);
+    }
+
+    private Map<String, Object> guardJson(DemoVehicle v, ZonedDateTime now) {
+        DemoGuard g = guardOf(v);
+        evaluateGuard(v, g, now);
+        return map("vehicle_id", v.id, "enabled", g.enabled, "since", g.since == null ? null : ISO.format(g.since),
+                "latitude", g.enabled ? g.latitude : null, "longitude", g.enabled ? g.longitude : null,
+                "triggered_at", g.triggeredAt == null ? null : ISO.format(g.triggeredAt), "distance_m", 100.0,
+                "sms_alarm", g.sms, "push_configured", false, "simulated", true, "events", g.events);
+    }
+
+    private Reply setGuard(DemoVehicle v, String body, ZonedDateTime now) {
+        JsonObject o = parse(body);
+        if (o == null || !o.has("enabled")) {
+            return error(422, "Corps de requête invalide");
+        }
+        DemoGuard g = guardOf(v);
+        if (o.get("enabled").getAsBoolean()) {
+            DemoSimulation.Point pt = DemoSimulation.latest(v.imei, now);
+            if (pt.ignition || pt.speedKmh > 5) {
+                return error(409, "Le véhicule a le contact allumé ou roule : garez-le et coupez le contact "
+                        + "avant d'activer le Mode Garde");
+            }
+            g.enabled = true;
+            g.since = now;
+            g.latitude = pt.latitude;
+            g.longitude = pt.longitude;
+            g.triggeredAt = null;
+            guardEvent(g, "armed", null, "Point de garde enregistré (alerte au-delà de 100 m ou si le contact "
+                    + "s'allume)", pt, null, now);
+        } else {
+            g.enabled = false;
+            g.triggeredAt = null;
+            guardEvent(g, "disarmed", null, null, null, null, now);
+        }
+        return ok(guardJson(v, now));
+    }
+
+    private Reply smsAlarm(DemoVehicle v, String body, ZonedDateTime now) {
+        JsonObject o = parse(body);
+        if (o == null || !o.has("enabled")) {
+            return error(422, "Corps de requête invalide");
+        }
+        boolean on = o.get("enabled").getAsBoolean();
+        DemoUser owner = user(v.userId);
+        if (on && (owner == null || owner.phone == null)) {
+            return error(422, "Le client n'a pas de numéro de téléphone : ajoutez-le d'abord");
+        }
+        DemoGuard g = guardOf(v);
+        g.sms = on;
+        String phone = owner == null || owner.phone == null ? "" : owner.phone.replaceAll("[^0-9+]", "");
+        guardEvent(g, on ? "sms_on" : "sms_off", null, "Mode démo : rien n'est envoyé au boîtier ("
+                + (on ? "SOS,A," + phone + "# puis ACCALM,ON,1#" : "ACCALM,OFF#") + ")", null, null, now);
+        return ok(guardJson(v, now));
     }
 
     // ------------------------------------------------------------------ utilitaires JSON

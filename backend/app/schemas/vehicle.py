@@ -68,3 +68,4 @@ class VehicleOut(BaseModel):
     supports_listen: bool = False
     fuel_consumption_l100: float | None = None
     fuel_price_dh: float | None = None
+    guard_enabled: bool = False

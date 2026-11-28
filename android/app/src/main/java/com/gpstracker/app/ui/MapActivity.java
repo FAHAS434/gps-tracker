@@ -71,6 +71,10 @@ public class MapActivity extends AppCompatActivity {
     public static final String EXTRA_VEHICLE_ID = "vehicle_id";
     public static final String EXTRA_VEHICLE_NAME = "vehicle_name";
     public static final String EXTRA_VEHICLE_PLATE = "vehicle_plate";
+    /** Ouvert depuis la notification du Mode Garde (et action demandée). */
+    public static final String EXTRA_FROM_GUARD = "from_guard";
+    public static final String EXTRA_ACTION = "action";
+    public static final String ACTION_ENGINE_STOP = "engine_stop";
 
     private static final long REFRESH_MS = 30_000;
     /** Résumé + trajets rechargés toutes les 10 actualisations (5 min). */
@@ -119,6 +123,9 @@ public class MapActivity extends AppCompatActivity {
         @Override
         public void run() {
             loadStatus();
+            if (guard != null) {
+                guard.load(); // Mode Garde : alerte dès qu'il se déclenche (app ouverte)
+            }
             refreshCount++;
             if (refreshCount % TRIPS_EVERY == 0) {
                 loadTrips();
@@ -143,6 +150,7 @@ public class MapActivity extends AppCompatActivity {
     private ZoneController zones;
     private EngineController engine;
     private ListenController listen;
+    private GuardController guard;
     private Call<VehicleHistory> historyCall;
     private Call<DayTrips> tripsCall;
     private Call<VehicleStatus> statusCall;
@@ -218,12 +226,31 @@ public class MapActivity extends AppCompatActivity {
         zones = new ZoneController(this, map, vehicleId);
         engine = new EngineController(this, vehicleId, name, plate, findViewById(R.id.engineButton));
         listen = new ListenController(this, vehicleId, findViewById(R.id.listenButton));
+        guard = new GuardController(this, vehicleId, findViewById(R.id.guardButton), new GuardController.Actions() {
+            @Override
+            public void showOnMap(double latitude, double longitude) {
+                sheet.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                map.getController().setZoom(17.0);
+                map.getController().animateTo(new GeoPoint(latitude, longitude));
+            }
+
+            @Override
+            public void stopEngine() {
+                engine.requestStop();
+            }
+        });
 
         loadHistory();
         loadTrips();
         zones.load();
         engine.load();
         listen.load();
+
+        // Bouton "Couper le moteur" de la notification du Mode Garde : double confirmation ici
+        if (ACTION_ENGINE_STOP.equals(getIntent().getStringExtra(EXTRA_ACTION))) {
+            getIntent().removeExtra(EXTRA_ACTION); // pas de nouvelle demande après rotation
+            map.post(() -> engine.requestStop());
+        }
     }
 
     // ------------------------------------------------------------------ carte

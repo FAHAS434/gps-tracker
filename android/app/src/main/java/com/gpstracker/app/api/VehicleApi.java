@@ -2,6 +2,9 @@ package com.gpstracker.app.api;
 
 import com.gpstracker.app.api.model.AlertItem;
 import com.gpstracker.app.api.model.DayTrips;
+import com.gpstracker.app.api.model.DeviceTokenRequest;
+import com.gpstracker.app.api.model.GuardStatus;
+import com.gpstracker.app.api.model.GuardSwitch;
 import com.gpstracker.app.api.model.FuelSettings;
 import com.gpstracker.app.api.model.ListenInfo;
 import com.gpstracker.app.api.model.ListenRequest;
@@ -28,6 +31,7 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
 import retrofit2.http.PUT;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
@@ -73,6 +77,27 @@ public interface VehicleApi {
 
     @PUT("vehicles/{id}/fuel")
     Call<Vehicle> setFuel(@Path("id") int vehicleId, @Body FuelSettings settings);
+
+    // ---------- Mode Garde (anti-vol) ----------
+
+    @GET("vehicles/{id}/guard")
+    Call<GuardStatus> guard(@Path("id") int vehicleId);
+
+    @POST("vehicles/{id}/guard")
+    Call<GuardStatus> setGuard(@Path("id") int vehicleId, @Body GuardSwitch body);
+
+    /** Option : le boîtier envoie aussi un SMS d'alarme si le contact s'allume. */
+    @POST("vehicles/{id}/guard/sms-alarm")
+    Call<GuardStatus> setSmsAlarm(@Path("id") int vehicleId, @Body GuardSwitch body);
+
+    // ---------- Notifications push : téléphone ----------
+
+    @POST("devices")
+    Call<Void> registerDevice(@Body DeviceTokenRequest body);
+
+    /** Token passé à la main : appelé juste avant la déconnexion (le token est ensuite effacé). */
+    @POST("devices/unregister")
+    Call<Void> unregisterDevice(@Header("Authorization") String authorization, @Body DeviceTokenRequest body);
 
     // ---------- Alertes ----------
 

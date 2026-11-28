@@ -351,4 +351,37 @@
     <string name="reports_total_fuel">Carburant estimé : %1$s</string>
     <!-- Admin : option du boîtier -->
     <string name="admin_vehicle_listen">Le boîtier supporte l\'écoute à distance</string>
+
+    <!-- Mode Garde (anti-vol) -->
+    <string name="guard_button_off">Mode Garde : OFF</string>
+    <string name="guard_button_on">Mode Garde : ON (surveillance)</string>
+    <string name="guard_button_triggered">Mode Garde : ALERTE !</string>
+    <string name="guard_arm_title">Activer le Mode Garde ?</string>
+    <string name="guard_arm_message">Alerte immédiate si le contact s\'allume ou si le véhicule s\'éloigne de plus de %1$d m de sa position actuelle.</string>
+    <string name="guard_no_push">Notifications push non configurées : l\'alerte s\'affiche quand l\'app est ouverte.</string>
+    <string name="guard_sms_option">Le boîtier m\'envoie aussi un SMS d\'alarme si le contact s\'allume</string>
+    <string name="guard_arm">Activer</string>
+    <string name="guard_disarm">Désactiver le Mode Garde</string>
+    <string name="guard_sms_enable">Activer l\'alarme SMS du boîtier</string>
+    <string name="guard_sms_disable">Désactiver l\'alarme SMS du boîtier</string>
+    <string name="guard_journal">Journal</string>
+    <string name="guard_journal_title">Journal du Mode Garde</string>
+    <string name="guard_journal_empty">Aucun événement pour l\'instant.</string>
+    <string name="guard_armed">Mode Garde activé : vous serez alerté si le véhicule démarre.</string>
+    <string name="guard_disarmed">Mode Garde désactivé.</string>
+    <string name="guard_sms_enabled">Alarme SMS du boîtier activée</string>
+    <string name="guard_sms_disabled">Alarme SMS du boîtier désactivée</string>
+    <string name="guard_event_armed">Mode Garde activé</string>
+    <string name="guard_event_disarmed">Mode Garde désactivé</string>
+    <string name="guard_event_triggered">Déclenchement : %1$s</string>
+    <string name="guard_reason_ignition">contact allumé</string>
+    <string name="guard_reason_movement">déplacement de plus de 100 m</string>
+    <string name="guard_alert_title">Votre véhicule a démarré !</string>
+    <string name="guard_alert_body">%1$s (%2$s) : %3$s</string>
+    <string name="guard_alarm_message">Mode Garde : %1$s à %2$s.\n\nQue voulez-vous faire ?</string>
+    <string name="guard_action_map">Voir sur la carte</string>
+    <string name="guard_action_engine">Couper le moteur</string>
+    <string name="guard_action_workshop">Appeler l\'atelier</string>
+    <string name="guard_channel_name">Alertes anti-vol (Mode Garde)</string>
+    <string name="guard_channel_description">Votre véhicule a démarré alors que le Mode Garde est activé</string>
 </resources>

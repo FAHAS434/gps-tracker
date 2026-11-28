@@ -336,6 +336,26 @@ Champs ajoutés : `phone` (clients, facultatif) ; `brand` / `model` (véhicules,
   mois = du 1er à aujourd'hui vs du 1er au même jour du mois dernier ; jour = aujourd'hui vs hier.
 - **Consommation** : estimation (km × L/100 km), ajoutée aussi aux rapports journaliers et mensuels.
 
+## Mode Garde (anti-vol) et notifications push
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/vehicles/{id}/guard` | état (activé, point de garde, déclenché ?, alarme SMS, push configuré) + **journal** (50 derniers) |
+| POST | `/vehicles/{id}/guard` | `{"enabled": true}` : point de garde = position actuelle (**409 si contact allumé ou > 5 km/h**) ; `false` : désactive |
+| POST | `/vehicles/{id}/guard/sms-alarm` | `{"enabled": true}` : commande au boîtier pour qu'il envoie lui-même un SMS d'alarme au client |
+| POST | `/devices` | `{"token": "..."}` : jeton Firebase du téléphone (appelé par l'app) |
+| POST | `/devices/unregister` | même corps : à la déconnexion |
+
+- **Déclenchement** (boucle d'alertes, toutes les `ALERT_CHECK_INTERVAL` s) : contact allumé **ou**
+  déplacement > `GUARD_DISTANCE_M` (100 m) depuis le point de garde → alerte `guard`
+  « Votre véhicule a démarré ! », **une seule par activation**, notification push, ligne au journal.
+- **Push** : Firebase Cloud Messaging API HTTP v1, message « data » priorité haute (reçu app fermée).
+  `FCM_SERVICE_ACCOUNT_JSON` = contenu du JSON du compte de service (**secret**, variable Render).
+  Vide = pas de push (l'alerte reste visible dans l'app). Guide : [`docs/notifications-firebase.md`](../docs/notifications-firebase.md).
+- **Alarme SMS du boîtier** : commandes Traccar `custom` `GUARD_SMS_ON_TEMPLATE`
+  (défaut `SOS,A,{phone}#|ACCALM,ON,1#`, `|` = plusieurs commandes) et `GUARD_SMS_OFF_TEMPLATE`
+  (`ACCALM,OFF#`). **Ces textes dépendent du modèle de boîtier : vérifiez sa notice SMS.**
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test

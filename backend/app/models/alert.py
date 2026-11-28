@@ -11,6 +11,7 @@ ALERT_OVERSPEED = "overspeed"
 ALERT_POWER_CUT = "power_cut"
 ALERT_GEOFENCE_ENTER = "geofence_enter"
 ALERT_GEOFENCE_EXIT = "geofence_exit"
+ALERT_GUARD = "guard"              # Mode Garde : le véhicule a démarré / bougé
 
 
 def utcnow() -> datetime:

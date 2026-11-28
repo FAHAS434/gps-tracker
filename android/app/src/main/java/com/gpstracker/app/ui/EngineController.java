@@ -78,6 +78,13 @@ public class EngineController {
 
     // ---------- Coupure : double confirmation ----------
 
+    /** Depuis l'alerte du Mode Garde : demande la coupure (double confirmation, refusée > 5 km/h). */
+    public void requestStop() {
+        if (!busy) {
+            confirmStopFirst();
+        }
+    }
+
     private void confirmStopFirst() {
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.engine_stop_title)

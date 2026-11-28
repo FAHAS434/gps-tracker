@@ -48,13 +48,15 @@ public class AlertAdapter extends RecyclerView.Adapter<AlertAdapter.Holder> {
                 return context.getString(R.string.alert_geofence_enter, a.zoneName == null ? "" : a.zoneName);
             case "geofence_exit":
                 return context.getString(R.string.alert_geofence_exit, a.zoneName == null ? "" : a.zoneName);
+            case "guard":
+                return context.getString(R.string.guard_alert_title);
             default:
                 return a.message == null ? "" : a.message;
         }
     }
 
     static int color(String type) {
-        if ("overspeed".equals(type) || "power_cut".equals(type)) {
+        if ("overspeed".equals(type) || "power_cut".equals(type) || "guard".equals(type)) {
             return Color.parseColor("#C62828"); // rouge : danger
         }
         if (type != null && type.startsWith("geofence")) {

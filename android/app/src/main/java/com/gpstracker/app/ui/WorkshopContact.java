@@ -36,7 +36,7 @@ public final class WorkshopContact {
     }
 
     /** Ouvre le composeur avec le numéro (aucune permission nécessaire : l'utilisateur appuie sur Appeler). */
-    private static void call(Activity activity) {
+    public static void call(Activity activity) {
         Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + PhoneNumbers.forDial(ApiConfig.WORKSHOP_PHONE)));
         start(activity, intent);
     }

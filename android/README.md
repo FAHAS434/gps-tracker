@@ -45,6 +45,12 @@
       (« Non fourni par le boîtier » si Traccar ne donne pas la valeur)
     - **Écouter le véhicule** : visible seulement pour le **propriétaire** si le boîtier le supporte ;
       1re fois : texte légal + case à cocher obligatoire ; le boîtier appelle votre numéro ; bouton « Journal »
+  - **Mode Garde** (anti-vol) : bouton ON/OFF dans le panneau ; si le contact s'allume ou si le
+    véhicule bouge de plus de 100 m → alerte « Votre véhicule a démarré ! » avec **Voir sur la carte**,
+    **Couper le moteur** (double confirmation, refusée > 5 km/h) et **Appeler l'atelier** ;
+    notification **push même app fermée** si Firebase est configuré
+    ([guide pas à pas depuis le téléphone](../docs/notifications-firebase.md)) ; option alarme SMS du boîtier ;
+    **Journal**. En démo : un démarrage est simulé 1 min après l'activation si le véhicule reste garé.
   - **vitesse** (menu ⋮ → Vitesse de la journée) : graphique 0 h → 24 h (toucher = valeur),
     vitesse max, **dépassements** de la limite en rouge, jours précédents ◀ ▶
   - **bilan** (en haut de l'écran Kilométrage) : jour / semaine / mois comparés à la période précédente ;

@@ -1,12 +1,18 @@
 package com.gpstracker.app.ui;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -19,6 +25,7 @@ import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.auth.TokenManager;
 import com.gpstracker.app.demo.DemoBanner;
 import com.gpstracker.app.demo.DemoMode;
+import com.gpstracker.app.push.PushSetup;
 import com.gpstracker.app.ui.admin.AdminActivity;
 import com.gpstracker.app.config.ServerConfig;
 
@@ -43,6 +50,12 @@ public class MainActivity extends AppCompatActivity {
     private SwipeRefreshLayout swipeRefresh;
     private VehicleAdapter adapter;
 
+    /** Android 13+ : autorisation d'afficher les notifications (alertes du Mode Garde). */
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                // refus : les alertes restent visibles dans l'app
+            });
+
     private Call<UserResponse> userCall;
     private Call<List<Vehicle>> vehiclesCall;
 
@@ -58,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         DemoBanner.attach(this);
         UpdateChecker.check(this);
+        setupPush();
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_alerts) {
@@ -183,7 +197,21 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
+    /** Notifications push : jeton du téléphone envoyé au serveur + autorisation (Android 13+). */
+    private void setupPush() {
+        if (!PushSetup.isAvailable() || DemoMode.isEnabled(this)) {
+            return;
+        }
+        PushSetup.register(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+        }
+    }
+
     private void logout() {
+        PushSetup.unregister(this); // avant d'effacer le token de connexion
         tokenManager.clear();
         if (DemoMode.isEnabled(this)) {
             DemoMode.setEnabled(this, false); // quitter la démo
