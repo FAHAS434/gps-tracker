@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
+    # Positions GPS : true = positions simulées autour de Casablanca
+    # (false tant que Traccar n'est pas branché -> les routes renvoient 503)
+    simulation: bool = False
+    # Fuseau horaire utilisé pour les dates de l'historique
+    timezone: str = "Africa/Casablanca"
+
     @property
     def database_url(self) -> URL:
         # URL.create gère les caractères spéciaux du mot de passe (@, :, /, ...)

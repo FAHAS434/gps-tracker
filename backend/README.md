@@ -14,6 +14,7 @@ backend/
 │   ├── dependencies.py  # get_current_user (protège les routes)
 │   ├── models/          # tables : users, vehicles
 │   ├── schemas/         # modèles Pydantic (entrées / sorties de l'API)
+│   ├── services/        # positions GPS (simulation, plus tard Traccar)
 │   └── routers/         # endpoints : /health, /auth, /vehicles
 ├── tests/               # tests automatiques (pytest)
 ├── seed.py              # crée des comptes et véhicules de test
@@ -137,6 +138,37 @@ Exemple de création (admin) :
 Erreurs possibles : **409** plaque ou IMEI déjà utilisé, **422** propriétaire
 inexistant ou IMEI invalide (lettres et chiffres uniquement).
 
+## Positions GPS
+
+| Méthode | Route                                   | Description                          |
+|---------|-----------------------------------------|--------------------------------------|
+| GET     | `/vehicles/{id}/position`               | Position actuelle du véhicule        |
+| GET     | `/vehicles/{id}/history?date=2026-11-20`| Tous les points de la journée        |
+
+Mêmes droits que `GET /vehicles/{id}` : un client ne voit que ses véhicules
+(**404** sinon), l'admin voit tout.
+
+Exemple de position :
+
+```json
+{"vehicle_id": 1, "simulated": true, "timestamp": "2026-11-28T10:45:25Z",
+ "latitude": 33.494143, "longitude": -7.531836,
+ "speed_kmh": 0.0, "course": 308.3, "moving": false}
+```
+
+- `course` : cap en degrés (0 = nord, 90 = est)
+- `history` : un point toutes les 2 minutes (720 par jour). Pour aujourd'hui,
+  seulement jusqu'à l'heure actuelle. Date future → **422**.
+
+### Mode simulation (`SIMULATION=true` dans `.env`)
+
+En attendant Traccar, les positions sont **simulées** autour de Casablanca :
+garé la nuit à un « domicile » propre à chaque véhicule, départ entre 6h30 et 8h,
+plusieurs trajets et arrêts dans la journée, retour au domicile le soir
+(~90 à 120 km/jour). Même IMEI + même date = mêmes points à chaque appel.
+
+Avec `SIMULATION=false`, ces routes renvoient **503** (Traccar pas encore branché).
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -154,4 +186,4 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `22 passed`.
+Résultat attendu : `42 passed`.

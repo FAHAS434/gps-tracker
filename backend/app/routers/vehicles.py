@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -7,7 +9,10 @@ from app.database import get_db
 from app.dependencies import get_current_user, require_admin
 from app.models.user import User, UserRole
 from app.models.vehicle import Vehicle
+from app.config import settings
+from app.schemas.position import PositionOut, VehicleHistoryOut, VehiclePositionOut
 from app.schemas.vehicle import VehicleCreate, VehicleOut, VehicleUpdate
+from app.services.positions import get_latest_position, get_position_history
 
 router = APIRouter(prefix="/vehicles", tags=["vehicles"])
 
@@ -71,6 +76,40 @@ def get_vehicle(
     db: Session = Depends(get_db),
 ) -> Vehicle:
     return _get_vehicle_for_user(vehicle_id, current_user, db)
+
+
+# ---------- Positions GPS (mêmes droits que la lecture) ----------
+
+
+@router.get("/{vehicle_id}/position", response_model=VehiclePositionOut)
+def get_vehicle_position(
+    vehicle_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> VehiclePositionOut:
+    vehicle = _get_vehicle_for_user(vehicle_id, current_user, db)
+    point = get_latest_position(vehicle)
+    return VehiclePositionOut(
+        vehicle_id=vehicle.id, simulated=settings.simulation, **point.__dict__
+    )
+
+
+@router.get("/{vehicle_id}/history", response_model=VehicleHistoryOut)
+def get_vehicle_history(
+    vehicle_id: int,
+    day: date = Query(alias="date", description="Jour au format YYYY-MM-DD"),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> VehicleHistoryOut:
+    vehicle = _get_vehicle_for_user(vehicle_id, current_user, db)
+    points = get_position_history(vehicle, day)
+    return VehicleHistoryOut(
+        vehicle_id=vehicle.id,
+        date=day,
+        simulated=settings.simulation,
+        count=len(points),
+        positions=[PositionOut(**p.__dict__) for p in points],
+    )
 
 
 # ---------- Écriture : admin uniquement ----------

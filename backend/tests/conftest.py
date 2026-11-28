@@ -9,6 +9,7 @@ import os
 # Doit être fait AVANT d'importer l'application (les variables
 # d'environnement ont priorité sur le fichier .env).
 os.environ["DB_NAME"] = os.environ.get("TEST_DB_NAME", "gps_tracker_test")
+os.environ["SIMULATION"] = "true"
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-only-for-tests-0123456789")
 
 import pytest  # noqa: E402
