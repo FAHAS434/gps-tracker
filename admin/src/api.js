@@ -50,3 +50,32 @@ export async function apiFetch(path, { method = "GET", body, token } = {}) {
   }
   return data;
 }
+
+/** Télécharge un fichier protégé (ex. PDF) : renvoie un Blob. Lance ApiError sinon. */
+export async function apiFetchBlob(path, { token } = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+  } catch {
+    throw new ApiError(0, `Impossible de joindre l'API (${API_URL}). Le backend est-il lancé ?`);
+  }
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new ApiError(response.status, errorMessage(data?.detail, response.status));
+  }
+  return response.blob();
+}
+
+/** Propose le fichier au téléchargement dans le navigateur. */
+export function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

@@ -24,6 +24,8 @@
     pour la supprimer ; alerte à l'entrée et à la sortie
   - **coupure moteur** : bouton avec **double confirmation** ; refusée par le serveur si le
     véhicule roule (> 5 km/h) ; « Rétablir le moteur » ensuite
+  - **kilométrage** (menu ⋮ → Kilométrage) : km et temps de conduite par mois de l'année,
+    toucher un mois pour le détail jour par jour
   - **partage** (icône de partage) : lien valable 1, 4, 8 ou 24 h envoyé sur WhatsApp
     (WhatsApp Business ou menu de partage Android si WhatsApp n'est pas installé)
 

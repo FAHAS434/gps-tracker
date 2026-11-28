@@ -17,6 +17,8 @@ class FakeTraccar:
         self.commands = []        # commandes reçues (POST /api/commands/send)
         self.down = False         # simule un serveur injoignable
         self.command_status = 200
+        self.summary_rows = []    # réponse de /api/reports/summary
+        self.summary_requests = []
 
     # ---------- données ----------
     def add_device(self, device_id, imei, name="Traceur"):
@@ -59,6 +61,10 @@ class FakeTraccar:
                 end = _parse(params["to"])
                 return httpx.Response(200, json=[p for p in items if start <= _parse(p["fixTime"]) <= end])
             return httpx.Response(200, json=items[-1:])  # sans from/to : dernière position
+
+        if request.method == "GET" and path == "/api/reports/summary":
+            self.summary_requests.append(dict(params))
+            return httpx.Response(200, json=self.summary_rows)
 
         if request.method == "POST" and path == "/api/commands/send":
             import json

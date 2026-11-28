@@ -267,6 +267,19 @@ Valeurs lues dans les variables `APP_VERSION_CODE`, `APP_VERSION_NAME`, `APP_DOW
 (HTTPS obligatoire, sinon rien n'est proposé), `APP_RELEASE_NOTES`. `APP_VERSION_CODE=0` :
 aucune mise à jour proposée. L'app compare avec son `versionCode` au démarrage.
 
+## Rapports de kilométrage
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/vehicles/{id}/reports/daily?month=2026-11` | une ligne par jour : `distance_km`, `driving_minutes`, `max_speed_kmh` + totaux |
+| GET | `/vehicles/{id}/reports/daily.pdf?month=2026-11` | le même rapport en **PDF** (téléchargement) |
+| GET | `/vehicles/{id}/reports/monthly?year=2026` | une ligne par mois de l'année + totaux |
+
+- Simulation : calcul sur les points (déplacements < 50 m à l'arrêt ignorés = bruit GPS).
+- Traccar : rapport `summary` de Traccar (`daily=true`), une seule requête par période.
+- Jours / mois futurs exclus ; mois ou année dans le futur → **422**.
+- PDF : polices de base (français OK ; caractères arabes remplacés par « ? »).
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -284,7 +297,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `140 passed`.
+Résultat attendu : `154 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

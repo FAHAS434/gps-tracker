@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { apiFetch, ApiError } from "./api.js";
+import { apiFetch, apiFetchBlob, ApiError } from "./api.js";
 
 const STORAGE_KEY = "gps_admin_session";
 const AuthContext = createContext(null);
@@ -63,9 +63,26 @@ export function AuthProvider({ children }) {
     [session, logout],
   );
 
+  /** Téléchargement authentifié (PDF...). Si le token est refusé (401), déconnexion. */
+  const download = useCallback(
+    async (path) => {
+      if (!session || session.expiresAt <= Date.now()) {
+        logout();
+        throw new ApiError(401, "Session expirée, reconnectez-vous.");
+      }
+      try {
+        return await apiFetchBlob(path, { token: session.token });
+      } catch (error) {
+        if (error.status === 401) logout();
+        throw error;
+      }
+    },
+    [session, logout],
+  );
+
   const value = useMemo(
-    () => ({ user: session?.user ?? null, login, logout, api }),
-    [session, login, logout, api],
+    () => ({ user: session?.user ?? null, login, logout, api, download }),
+    [session, login, logout, api, download],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

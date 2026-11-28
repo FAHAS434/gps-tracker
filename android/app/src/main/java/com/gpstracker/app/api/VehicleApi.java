@@ -4,6 +4,7 @@ import com.gpstracker.app.api.model.AlertItem;
 import com.gpstracker.app.api.model.EngineCommand;
 import com.gpstracker.app.api.model.EngineStatus;
 import com.gpstracker.app.api.model.MarkReadRequest;
+import com.gpstracker.app.api.model.MileageReport;
 import com.gpstracker.app.api.model.ShareLinkResponse;
 import com.gpstracker.app.api.model.ShareRequest;
 import com.gpstracker.app.api.model.Vehicle;
@@ -71,4 +72,14 @@ public interface VehicleApi {
 
     @POST("vehicles/{id}/share")
     Call<ShareLinkResponse> share(@Path("id") int vehicleId, @Body ShareRequest request);
+
+    // ---------- Rapports de kilométrage ----------
+
+    /** month au format YYYY-MM : une ligne par jour. */
+    @GET("vehicles/{id}/reports/daily")
+    Call<MileageReport> dailyReport(@Path("id") int vehicleId, @Query("month") String month);
+
+    /** Une ligne par mois de l'année. */
+    @GET("vehicles/{id}/reports/monthly")
+    Call<MileageReport> monthlyReport(@Path("id") int vehicleId, @Query("year") int year);
 }

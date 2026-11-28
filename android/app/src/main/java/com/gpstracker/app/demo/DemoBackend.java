@@ -159,6 +159,8 @@ public class DemoBackend {
                         return engine(v, false, now);
                     case "POST share":
                         return error(409, "Partage indisponible en mode démo");
+                    case "GET reports":
+                        return report(v, p.length >= 4 ? p[3] : "", query, now);
                     default:
                         break;
                 }
@@ -392,6 +394,84 @@ public class DemoBackend {
     private Reply engineStatus(DemoVehicle v) {
         List<Map<String, Object>> log = engineLog.getOrDefault(v.id, Collections.emptyList());
         return ok(map("engine_stopped", engineStopped.getOrDefault(v.id, false), "commands", log));
+    }
+
+    // ------------------------------------------------------------------ rapports de kilométrage
+
+    private final Map<String, DemoSimulation.DayStats> pastDays = new HashMap<>();
+
+    private DemoSimulation.DayStats dayStats(DemoVehicle v, LocalDate day, ZonedDateTime now) {
+        if (day.isBefore(now.toLocalDate())) {
+            // jour passé : ne change plus, gardé en mémoire
+            return pastDays.computeIfAbsent(v.imei + day, k ->
+                    DemoSimulation.stats(day, DemoSimulation.day(v.imei, day, now.getZone())));
+        }
+        return DemoSimulation.stats(day, DemoSimulation.history(v.imei, day, now));
+    }
+
+    private Reply report(DemoVehicle v, String kind, Map<String, String> query, ZonedDateTime now) {
+        java.time.YearMonth current = java.time.YearMonth.from(now);
+        if (kind.equals("daily")) {
+            java.time.YearMonth month;
+            try {
+                month = java.time.YearMonth.parse(query.getOrDefault("month", ""));
+            } catch (DateTimeParseException e) {
+                return error(422, "Mois invalide (format YYYY-MM)");
+            }
+            if (month.isAfter(current)) {
+                return error(422, "Le mois ne peut pas être dans le futur");
+            }
+            int lastDay = month.equals(current) ? now.getDayOfMonth() : month.lengthOfMonth();
+            List<Object> days = new ArrayList<>();
+            double total = 0;
+            int minutes = 0;
+            for (int d = 1; d <= lastDay; d++) {
+                DemoSimulation.DayStats s = dayStats(v, month.atDay(d), now);
+                days.add(map("date", s.day.toString(), "distance_km", s.distanceKm,
+                        "driving_minutes", s.drivingMinutes, "max_speed_kmh", s.maxSpeedKmh));
+                total += s.distanceKm;
+                minutes += s.drivingMinutes;
+            }
+            return ok(map("vehicle_id", v.id, "vehicle_name", v.name, "plate", v.plate, "month", month.toString(),
+                    "simulated", true, "total_km", Math.round(total * 10) / 10.0,
+                    "total_driving_minutes", minutes, "days", days));
+        }
+        if (kind.equals("monthly")) {
+            int year;
+            try {
+                year = Integer.parseInt(query.getOrDefault("year", ""));
+            } catch (NumberFormatException e) {
+                return error(422, "Année invalide");
+            }
+            if (year > current.getYear()) {
+                return error(422, "L'année ne peut pas être dans le futur");
+            }
+            int lastMonth = year < current.getYear() ? 12 : current.getMonthValue();
+            List<Object> months = new ArrayList<>();
+            double total = 0;
+            int minutes = 0;
+            for (int m = 1; m <= lastMonth; m++) {
+                java.time.YearMonth ym = java.time.YearMonth.of(year, m);
+                int lastDay = ym.equals(current) ? now.getDayOfMonth() : ym.lengthOfMonth();
+                double km = 0;
+                int mins = 0;
+                double max = 0;
+                for (int d = 1; d <= lastDay; d++) {
+                    DemoSimulation.DayStats s = dayStats(v, ym.atDay(d), now);
+                    km += s.distanceKm;
+                    mins += s.drivingMinutes;
+                    max = Math.max(max, s.maxSpeedKmh);
+                }
+                months.add(map("month", ym.toString(), "distance_km", Math.round(km * 10) / 10.0,
+                        "driving_minutes", mins, "max_speed_kmh", max));
+                total += km;
+                minutes += mins;
+            }
+            return ok(map("vehicle_id", v.id, "vehicle_name", v.name, "plate", v.plate, "year", year,
+                    "simulated", true, "total_km", Math.round(total * 10) / 10.0,
+                    "total_driving_minutes", minutes, "months", months));
+        }
+        return error(404, "Introuvable");
     }
 
     // ------------------------------------------------------------------ utilitaires JSON

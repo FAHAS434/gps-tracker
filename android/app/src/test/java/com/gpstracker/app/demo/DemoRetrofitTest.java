@@ -73,6 +73,16 @@ public class DemoRetrofitTest {
 
         EngineStatus engine = api.engineStatus(1).execute().body();
         assertFalse(engine.engineStopped);
+
+        // Rapports : les réponses se lisent bien dans MileageReport / ReportRow
+        com.gpstracker.app.api.model.MileageReport month =
+                api.dailyReport(1, today.substring(0, 7)).execute().body();
+        assertEquals(java.time.LocalDate.parse(today).getDayOfMonth(), month.days.size());
+        assertNotNull(month.days.get(0).date);
+        com.gpstracker.app.api.model.MileageReport year =
+                api.monthlyReport(1, Integer.parseInt(today.substring(0, 4))).execute().body();
+        assertEquals(java.time.LocalDate.parse(today).getMonthValue(), year.months.size());
+        assertTrue(year.totalKm > 0);
     }
 
     @Test

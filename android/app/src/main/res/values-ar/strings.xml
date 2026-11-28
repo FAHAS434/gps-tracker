@@ -176,4 +176,11 @@
     <string name="update_download">تنزيل</string>
     <string name="update_later">لاحقًا</string>
     <string name="update_ignore">تجاهل هذا الإصدار</string>
+
+    <!-- Rapports de kilométrage -->
+    <string name="reports_title">المسافة المقطوعة</string>
+    <string name="reports_total">المجموع: %1$s · القيادة %2$s</string>
+    <string name="reports_detail">القيادة %1$s · الأقصى %2$s</string>
+    <string name="reports_previous">الفترة السابقة</string>
+    <string name="reports_next">الفترة التالية</string>
 </resources>

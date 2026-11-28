@@ -131,6 +131,32 @@ public class DemoBackendTest {
     }
 
     @Test
+    public void mileageReports() {
+        DemoBackend b = new DemoBackend(NIGHT);
+        JsonObject daily = json(b.handle("GET", "/vehicles/1/reports/daily", Map.of("month", "2026-11"), "", EVENING))
+                .getAsJsonObject();
+        JsonArray days = daily.getAsJsonArray("days");
+        assertEquals(20, days.size());                                   // 1er -> 20 novembre
+        double sum = 0;
+        for (JsonElement d : days) {
+            double km = d.getAsJsonObject().get("distance_km").getAsDouble();
+            assertTrue("km=" + km, km > 40 && km < 250);                  // journée simulée réaliste
+            sum += km;
+        }
+        assertEquals(sum, daily.get("total_km").getAsDouble(), 0.11);
+
+        JsonObject year = json(b.handle("GET", "/vehicles/1/reports/monthly", Map.of("year", "2026"), "", EVENING))
+                .getAsJsonObject();
+        JsonArray months = year.getAsJsonArray("months");
+        assertEquals(11, months.size());                                 // janvier -> novembre
+        assertEquals(daily.get("total_km").getAsDouble(),
+                months.get(10).getAsJsonObject().get("distance_km").getAsDouble(), 0.11);
+
+        assertEquals(422, b.handle("GET", "/vehicles/1/reports/daily", Map.of("month", "2026-12"), "", EVENING).code);
+        assertEquals(422, b.handle("GET", "/vehicles/1/reports/monthly", Map.of("year", "2027"), "", EVENING).code);
+    }
+
+    @Test
     public void noUpdateInDemo() {
         DemoBackend b = new DemoBackend(NIGHT);
         assertEquals(0, json(call(b, "GET", "/app/version", NIGHT)).getAsJsonObject().get("version_code").getAsInt());

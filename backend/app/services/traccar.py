@@ -127,6 +127,16 @@ class TraccarClient:
         points = [parse_position(p, tz) for p in positions]
         return sorted(points, key=lambda p: p.timestamp)
 
+    def summary(self, imei: str, start: datetime, end: datetime, daily: bool = True) -> list[dict]:
+        """Rapport "summary" de Traccar (distance en mètres, vitesse max en nœuds,
+        engineHours en millisecondes) ; daily=True : une ligne par jour."""
+        return self._request(
+            "GET",
+            "/reports/summary",
+            params={"deviceId": self.device_id(imei), "from": to_utc_iso(start), "to": to_utc_iso(end),
+                    "daily": str(daily).lower()},
+        ) or []
+
     def send_command(self, imei: str, command_type: str) -> Any:
         """Envoie une commande au traceur (ex. engineStop / engineResume)."""
         return self._request(

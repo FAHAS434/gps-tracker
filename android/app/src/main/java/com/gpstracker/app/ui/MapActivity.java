@@ -116,6 +116,13 @@ public class MapActivity extends AppCompatActivity {
                 zones.showList();
                 return true;
             }
+            if (item.getItemId() == R.id.action_reports) {
+                Intent reports = new Intent(this, ReportsActivity.class);
+                reports.putExtra(ReportsActivity.EXTRA_VEHICLE_ID, vehicleId);
+                reports.putExtra(ReportsActivity.EXTRA_VEHICLE_NAME, name);
+                startActivity(reports);
+                return true;
+            }
             if (item.getItemId() == R.id.action_share) {
                 new ShareController(this, vehicleId, name).start();
                 return true;

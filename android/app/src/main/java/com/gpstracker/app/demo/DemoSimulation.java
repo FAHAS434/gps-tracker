@@ -161,6 +161,46 @@ public final class DemoSimulation {
         return points;
     }
 
+    /** Statistiques d'une journée (mêmes règles que le backend : services/reports.py). */
+    public static final class DayStats {
+        public final LocalDate day;
+        public final double distanceKm;
+        public final int drivingMinutes;
+        public final double maxSpeedKmh;
+
+        DayStats(LocalDate day, double distanceKm, int drivingMinutes, double maxSpeedKmh) {
+            this.day = day;
+            this.distanceKm = distanceKm;
+            this.drivingMinutes = drivingMinutes;
+            this.maxSpeedKmh = maxSpeedKmh;
+        }
+    }
+
+    private static final double MIN_SEGMENT_KM = 0.05;  // bruit GPS à l'arrêt ignoré
+    private static final double MAX_GAP_MINUTES = 10;
+
+    public static DayStats stats(LocalDate day, List<Point> points) {
+        double km = 0;
+        double minutes = 0;
+        double max = 0;
+        for (int i = 0; i < points.size(); i++) {
+            Point p = points.get(i);
+            max = Math.max(max, p.speedKmh);
+            if (i == 0) {
+                continue;
+            }
+            Point a = points.get(i - 1);
+            double d = distanceKm(a.latitude, a.longitude, p.latitude, p.longitude);
+            if (a.moving || p.moving || d >= MIN_SEGMENT_KM) {
+                km += d;
+            }
+            if (a.moving) {
+                minutes += Math.min(ChronoUnit.SECONDS.between(a.time, p.time) / 60.0, MAX_GAP_MINUTES);
+            }
+        }
+        return new DayStats(day, round(km, 1), (int) Math.round(minutes), round(max, 1));
+    }
+
     /** Points du jour jusqu'à maintenant (journée entière si le jour est passé). */
     public static List<Point> history(String imei, LocalDate day, ZonedDateTime now) {
         List<Point> result = new ArrayList<>();

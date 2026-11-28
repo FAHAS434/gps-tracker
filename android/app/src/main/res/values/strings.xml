@@ -161,4 +161,11 @@
     <string name="update_download">Télécharger</string>
     <string name="update_later">Plus tard</string>
     <string name="update_ignore">Ignorer cette version</string>
+
+    <!-- Rapports de kilométrage -->
+    <string name="reports_title">Kilométrage</string>
+    <string name="reports_total">Total : %1$s · conduite %2$s</string>
+    <string name="reports_detail">Conduite %1$s · max %2$s</string>
+    <string name="reports_previous">Période précédente</string>
+    <string name="reports_next">Période suivante</string>
 </resources>
