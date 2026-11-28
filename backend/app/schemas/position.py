@@ -10,6 +10,7 @@ class PositionOut(BaseModel):
     speed_kmh: float
     course: float  # cap en degrés : 0 = nord, 90 = est
     moving: bool
+    ignition: bool | None = None  # contact allumé (null = inconnu)
 
 
 class VehiclePositionOut(PositionOut):

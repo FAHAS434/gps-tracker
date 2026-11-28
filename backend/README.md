@@ -177,7 +177,20 @@ garé la nuit à un « domicile » propre à chaque véhicule, départ entre 6h3
 plusieurs trajets et arrêts dans la journée, retour au domicile le soir
 (~90 à 120 km/jour). Même IMEI + même date = mêmes points à chaque appel.
 
-Avec `SIMULATION=false`, ces routes renvoient **503** (Traccar pas encore branché).
+### Mode réel : Traccar (`SIMULATION=false`)
+
+Les positions sont lues dans un serveur [Traccar](https://www.traccar.org) via son API REST.
+
+| Variable | Rôle |
+|---|---|
+| `TRACCAR_URL` | adresse du serveur, ex. `https://traccar.mon-domaine.com` |
+| `TRACCAR_TOKEN` | jeton Traccar (recommandé) — ou `TRACCAR_USER` + `TRACCAR_PASSWORD` |
+
+- Un véhicule est relié à l'appareil Traccar dont l'**identifiant** (`uniqueId`) est son **IMEI**.
+- Vitesse Traccar en nœuds → convertie en km/h. Attributs lus : `ignition`, `motion`,
+  `power` (tension externe) et `alarm=powerCut` (batterie débranchée).
+- Erreurs : appareil inconnu ou aucune position → **404** ; Traccar injoignable ou
+  identifiants refusés → **503**. Sans `SIMULATION` ni `TRACCAR_URL` → **503**.
 
 ## Utilisateurs (admin uniquement)
 
@@ -207,7 +220,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `74 passed`.
+Résultat attendu : `87 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

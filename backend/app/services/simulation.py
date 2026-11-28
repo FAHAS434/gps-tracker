@@ -29,12 +29,20 @@ ARRIVAL_KM = 0.15  # distance à partir de laquelle on considère être arrivé
 
 @dataclass(frozen=True)
 class SimPoint:
+    """Point GPS (utilisé par la simulation ET par Traccar)."""
+
     timestamp: datetime
     latitude: float
     longitude: float
     speed_kmh: float
     course: float  # cap en degrés : 0 = nord, 90 = est
     moving: bool
+    ignition: bool | None = None   # contact allumé (None = inconnu)
+    power_cut: bool | None = None  # alimentation / batterie du véhicule débranchée (None = inconnu)
+
+
+# Nom générique : un point GPS, quelle que soit sa source
+GpsPoint = SimPoint
 
 
 def _home(imei: str) -> tuple[float, float]:
@@ -126,6 +134,8 @@ def generate_day(imei: str, day: date, tz: tzinfo) -> list[SimPoint]:
                 speed_kmh=round(speed, 1),
                 course=round(heading, 1),
                 moving=speed > 0,
+                ignition=speed > 0,   # simulation : contact allumé pendant les trajets
+                power_cut=False,
             )
         )
     return points
@@ -144,7 +154,8 @@ def get_latest(imei: str, now: datetime) -> SimPoint:
     index = min(int(elapsed // STEP_MINUTES), POINTS_PER_DAY - 1)
     current = points[index]
     if index == POINTS_PER_DAY - 1:
-        return SimPoint(now, current.latitude, current.longitude, current.speed_kmh, current.course, current.moving)
+        return SimPoint(now, current.latitude, current.longitude, current.speed_kmh, current.course,
+                        current.moving, current.ignition, current.power_cut)
 
     nxt = points[index + 1]
     ratio = (elapsed - index * STEP_MINUTES) / STEP_MINUTES
@@ -155,4 +166,6 @@ def get_latest(imei: str, now: datetime) -> SimPoint:
         speed_kmh=nxt.speed_kmh,
         course=nxt.course,
         moving=nxt.moving,
+        ignition=nxt.ignition,
+        power_cut=nxt.power_cut,
     )

@@ -36,6 +36,14 @@ class Settings(BaseSettings):
     # Positions GPS : true = positions simulées autour de Casablanca
     # (false tant que Traccar n'est pas branché -> les routes renvoient 503)
     simulation: bool = False
+    # Traccar (mode réel, SIMULATION=false) : serveur qui reçoit les traceurs GPS.
+    # Authentification : TRACCAR_TOKEN (recommandé) OU TRACCAR_USER + TRACCAR_PASSWORD
+    traccar_url: str = ""          # ex. https://traccar.mon-domaine.com
+    traccar_user: str = ""
+    traccar_password: str = ""
+    traccar_token: str = ""
+    traccar_timeout: float = 10.0  # secondes
+
     # Fuseau horaire utilisé pour les dates de l'historique
     timezone: str = "Africa/Casablanca"
 
