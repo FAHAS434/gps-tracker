@@ -185,6 +185,8 @@ Avec `SIMULATION=false`, ces routes renvoient **503** (Traccar pas encore branch
 |---------|-----------------------|-----------------------------------------------|
 | GET     | `/users`              | Liste (filtre `?role=client` ou `?role=admin`)|
 | POST    | `/users`              | Crée un compte : `{"name", "email", "password", "role"}` (`role` = `client` par défaut) |
+| PATCH   | `/users/{id}`         | Modifie `name`, `email` et/ou `password` (le rôle ne change pas) |
+| DELETE  | `/users/{id}`         | Supprime le compte **et ses véhicules** (impossible sur son propre compte → **400**) |
 
 Mot de passe : 8 caractères minimum. Email déjà utilisé → **409**. Client → **403**.
 
@@ -205,7 +207,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `66 passed`.
+Résultat attendu : `74 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

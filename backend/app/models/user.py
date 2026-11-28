@@ -22,4 +22,8 @@ class User(Base):
         Enum(UserRole, name="user_role"), default=UserRole.client
     )
 
-    vehicles: Mapped[list["Vehicle"]] = relationship(back_populates="user")  # noqa: F821
+    # passive_deletes : à la suppression d'un utilisateur, c'est PostgreSQL qui
+    # supprime ses véhicules (clé étrangère ON DELETE CASCADE)
+    vehicles: Mapped[list["Vehicle"]] = relationship(  # noqa: F821
+        back_populates="user", passive_deletes=True
+    )

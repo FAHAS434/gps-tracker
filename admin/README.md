@@ -3,8 +3,11 @@
 Interface web réservée aux **administrateurs** :
 
 - Connexion (`POST /auth/login` puis `GET /auth/me`) : un compte **client est refusé**
-- **Clients** : liste (avec nombre de véhicules) et création (`GET/POST /users`)
-- **Véhicules** : liste avec nom du client, filtre par client, création (`GET/POST /vehicles`)
+- **Clients** : liste (avec nombre de véhicules), création, modification (nom, email,
+  nouveau mot de passe) et suppression (`/users`)
+- **Véhicules** : liste avec nom du client, filtre par client, création, modification
+  (dont changement de client) et suppression (`/vehicles`)
+- Toute suppression demande une **confirmation**. Supprimer un client supprime aussi ses véhicules.
 
 La session (token JWT) est gardée dans le navigateur jusqu'à son expiration (60 min par défaut).
 
@@ -46,7 +49,7 @@ npm test
 npm run build
 ```
 
-Résultat attendu : `20 passed`, puis le site prêt à déployer dans `dist/`.
+Résultat attendu : `28 passed`, puis le site prêt à déployer dans `dist/`.
 
 ## Structure
 
@@ -57,7 +60,7 @@ src/
 ├── config.js              # URL de l'API (VITE_API_URL)
 ├── api.js                 # appels HTTP + messages d'erreur lisibles
 ├── auth.jsx               # connexion admin, session, déconnexion auto sur 401
-├── components/            # Layout (barre du haut), Alert
+├── components/            # Layout (barre du haut), Alert, RowActions (modifier/supprimer)
 ├── pages/                 # LoginPage, ClientsPage, VehiclesPage
 ├── styles.css
 └── test/                  # tests Vitest + Testing Library (fausse API)

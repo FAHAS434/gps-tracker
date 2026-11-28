@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "../auth.jsx";
 import Alert from "../components/Alert.jsx";
+import RowActions from "../components/RowActions.jsx";
 
 const EMPTY = { name: "", plate: "", imei: "", user_id: "" };
 const IMEI_PATTERN = /^[A-Za-z0-9]{1,20}$/;
@@ -44,6 +45,71 @@ export default function VehiclesPage() {
 
   const shown = filter ? vehicles.filter((v) => String(v.user_id) === filter) : vehicles;
   const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+
+  // ---------- Modifier / supprimer ----------
+  const [editId, setEditId] = useState(null);
+  const [edit, setEdit] = useState(EMPTY);
+  const [busyId, setBusyId] = useState(null);
+  const [listError, setListError] = useState("");
+  const [listSuccess, setListSuccess] = useState("");
+
+  function startEdit(v) {
+    setEditId(v.id);
+    setEdit({ name: v.name, plate: v.plate, imei: v.imei, user_id: String(v.user_id) });
+    setListError("");
+    setListSuccess("");
+  }
+
+  async function saveEdit(v) {
+    setListError("");
+    setListSuccess("");
+    const imei = edit.imei.trim();
+    if (!IMEI_PATTERN.test(imei)) {
+      setListError("IMEI invalide : lettres et chiffres uniquement (20 max).");
+      return;
+    }
+    if (!edit.name.trim() || !edit.plate.trim()) {
+      setListError("Le nom et la plaque sont obligatoires.");
+      return;
+    }
+    const body = {};
+    if (edit.name.trim() !== v.name) body.name = edit.name;
+    if (edit.plate.trim() !== v.plate) body.plate = edit.plate;
+    if (imei !== v.imei) body.imei = imei;
+    if (Number(edit.user_id) !== v.user_id) body.user_id = Number(edit.user_id);
+    if (Object.keys(body).length === 0) {
+      setEditId(null);
+      return;
+    }
+    setBusyId(v.id);
+    try {
+      const updated = await api(`/vehicles/${v.id}`, { method: "PATCH", body });
+      setVehicles((list) => list.map((x) => (x.id === v.id ? updated : x)));
+      setEditId(null);
+      setListSuccess(`Véhicule « ${updated.name} » modifié.`);
+    } catch (err) {
+      setListError(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function remove(v) {
+    const message = `Supprimer le véhicule « ${v.name} » (${v.plate}) ?\n\nCette action est définitive.`;
+    if (!window.confirm(message)) return;
+    setListError("");
+    setListSuccess("");
+    setBusyId(v.id);
+    try {
+      await api(`/vehicles/${v.id}`, { method: "DELETE" });
+      setVehicles((list) => list.filter((x) => x.id !== v.id));
+      setListSuccess(`Véhicule « ${v.name} » supprimé.`);
+    } catch (err) {
+      setListError(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -133,6 +199,8 @@ export default function VehiclesPage() {
           </div>
         </div>
         <Alert>{loadError}</Alert>
+        <Alert>{listError}</Alert>
+        <Alert type="success">{listSuccess}</Alert>
         {loading ? (
           <p className="muted">Chargement…</p>
         ) : shown.length === 0 ? (
@@ -145,17 +213,53 @@ export default function VehiclesPage() {
                 <th>Plaque</th>
                 <th>IMEI</th>
                 <th>Client</th>
+                <th className="actions">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {shown.map((v) => (
-                <tr key={v.id}>
-                  <td>{v.name}</td>
-                  <td>{v.plate}</td>
-                  <td className="mono">{v.imei}</td>
-                  <td>{clientName[v.user_id] ?? `#${v.user_id}`}</td>
-                </tr>
-              ))}
+              {shown.map((v) =>
+                editId === v.id ? (
+                  <tr key={v.id} className="editing">
+                    <td>
+                      <input aria-label="Nom du véhicule" value={edit.name} maxLength={100}
+                        onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
+                    </td>
+                    <td>
+                      <input aria-label="Plaque du véhicule" value={edit.plate} maxLength={20}
+                        onChange={(e) => setEdit({ ...edit, plate: e.target.value })} />
+                    </td>
+                    <td>
+                      <input aria-label="IMEI du véhicule" value={edit.imei} maxLength={20} className="mono"
+                        onChange={(e) => setEdit({ ...edit, imei: e.target.value })} />
+                    </td>
+                    <td>
+                      <select aria-label="Client du véhicule" value={edit.user_id}
+                        onChange={(e) => setEdit({ ...edit, user_id: e.target.value })}>
+                        {clients.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="actions">
+                      <RowActions editing busy={busyId === v.id}
+                        onSave={() => saveEdit(v)} onCancel={() => setEditId(null)} />
+                    </td>
+                  </tr>
+                ) : (
+                  <tr key={v.id}>
+                    <td>{v.name}</td>
+                    <td>{v.plate}</td>
+                    <td className="mono">{v.imei}</td>
+                    <td>{clientName[v.user_id] ?? `#${v.user_id}`}</td>
+                    <td className="actions">
+                      <RowActions label={`${v.name} ${v.plate}`} busy={busyId === v.id}
+                        onEdit={() => startEdit(v)} onDelete={() => remove(v)} />
+                    </td>
+                  </tr>
+                ),
+              )}
             </tbody>
           </table>
         )}
