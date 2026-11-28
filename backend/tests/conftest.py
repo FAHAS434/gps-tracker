@@ -9,6 +9,11 @@ import os
 # Doit être fait AVANT d'importer l'application (les variables
 # d'environnement ont priorité sur le fichier .env).
 os.environ["DB_NAME"] = os.environ.get("TEST_DB_NAME", "gps_tracker_test")
+# SÉCURITÉ : ne jamais utiliser une DATABASE_URL du .env (ex. Neon) pour les tests,
+# car ils SUPPRIMENT toutes les tables. Variable d'env vide = prioritaire sur .env.
+os.environ["DATABASE_URL"] = ""
+# Pas de création d'admin automatique pendant les tests
+os.environ["ADMIN_EMAIL"] = ""
 os.environ["SIMULATION"] = "true"
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-only-for-tests-0123456789")
 
@@ -22,6 +27,10 @@ from app.models.vehicle import Vehicle  # noqa: E402
 from app.security import hash_password  # noqa: E402
 
 PASSWORD = "Secret123!"
+
+
+# Dernier garde-fou : refuse de vider une base dont le nom ne finit pas par "_test"
+assert engine.url.database.endswith("_test"), f"Base de test invalide : {engine.url.database}"
 
 
 @pytest.fixture(autouse=True)

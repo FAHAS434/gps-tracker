@@ -1,5 +1,8 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import URL
+from sqlalchemy import URL, make_url
+
+# Hôtes locaux : pas de SSL imposé
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 class Settings(BaseSettings):
@@ -8,6 +11,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     app_name: str = "GPS Tracker API"
+
+    # Option 1 (cloud, ex. Neon) : une seule variable DATABASE_URL
+    #   postgresql://user:motdepasse@ep-xxx.eu-central-1.aws.neon.tech/neondb?sslmode=require
+    # Si elle est vide, on utilise les variables DB_* ci-dessous (option 2, PC local).
+    database_url: str = ""
 
     db_host: str = "localhost"
     db_port: int = 5432
@@ -29,8 +37,17 @@ class Settings(BaseSettings):
     # Fuseau horaire utilisé pour les dates de l'historique
     timezone: str = "Africa/Casablanca"
 
+    # Premier compte admin, créé automatiquement au démarrage s'il n'existe pas
+    # (indispensable sur Render : pas de terminal pour lancer seed.py)
+    admin_email: str = ""
+    admin_password: str = ""
+    admin_name: str = "Administrateur"
+
     @property
-    def database_url(self) -> URL:
+    def sqlalchemy_url(self) -> URL:
+        """URL de connexion SQLAlchemy (driver psycopg 3)."""
+        if self.database_url.strip():
+            return normalize_database_url(self.database_url.strip())
         # URL.create gère les caractères spéciaux du mot de passe (@, :, /, ...)
         return URL.create(
             drivername="postgresql+psycopg",
@@ -44,6 +61,21 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+def normalize_database_url(raw: str) -> URL:
+    """Adapte une URL PostgreSQL (Neon, Render...) pour SQLAlchemy + psycopg 3.
+
+    - "postgres://" ou "postgresql://" -> "postgresql+psycopg://"
+    - ajoute sslmode=require si l'hôte n'est pas local et qu'aucun sslmode n'est donné
+    - garde les autres paramètres (ex. channel_binding=require de Neon)
+    """
+    url = make_url(raw)
+    if url.drivername in ("postgres", "postgresql"):
+        url = url.set(drivername="postgresql+psycopg")
+    if url.host and url.host not in LOCAL_HOSTS and "sslmode" not in url.query:
+        url = url.update_query_dict({"sslmode": "require"})
+    return url
 
 
 settings = Settings()

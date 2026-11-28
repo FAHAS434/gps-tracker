@@ -23,7 +23,14 @@ backend/
 └── .env.example
 ```
 
-## Prérequis
+## Déploiement cloud (Neon + Render)
+
+Voir le README racine. En résumé : `render.yaml` (à la racine du dépôt) crée l'API
+sur Render, démarrée par `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+La base est sur Neon via `DATABASE_URL` (`sslmode=require` ajouté s'il manque).
+Le premier admin est créé au démarrage avec `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
+## Prérequis (installation locale, optionnelle)
 
 - Python 3.11 ou plus récent
 - PostgreSQL 18 installé sur Windows (`localhost:5432`, utilisateur `postgres`)
@@ -195,4 +202,8 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `51 passed`.
+Résultat attendu : `62 passed`.
+
+> Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
+> (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base
+> dont le nom ne finit pas par `_test`.

@@ -5,7 +5,9 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import settings
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+# pool_pre_ping : vérifie la connexion avant usage (Neon met la base en veille
+# après quelques minutes d'inactivité ; la connexion est alors recréée)
+engine = create_engine(settings.sqlalchemy_url, pool_pre_ping=True, pool_recycle=300)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 

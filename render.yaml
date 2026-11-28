@@ -1,0 +1,56 @@
+# Render Blueprint : https://render.com/docs/blueprint-spec
+# Render -> New -> Blueprint -> choisir ce dépôt : les 2 services sont créés.
+# Les variables marquées "sync: false" sont demandées à la création (voir README).
+
+services:
+  # ---------- API FastAPI ----------
+  - type: web
+    name: gps-tracker-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    # Ne redéploie que si le backend change (pas pour android/ ou admin/)
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATABASE_URL          # URL de connexion Neon (sslmode=require)
+        sync: false
+      - key: JWT_SECRET_KEY        # clé aléatoire générée par Render
+        generateValue: true
+      - key: ADMIN_EMAIL           # premier compte admin
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS          # URL du back-office, ex. https://gps-tracker-admin.onrender.com
+        sync: false
+      - key: SIMULATION            # positions simulées tant que Traccar n'est pas branché
+        value: "true"
+      - key: TIMEZONE
+        value: Africa/Casablanca
+
+  # ---------- Back-office React (site statique, gratuit) ----------
+  - type: web
+    name: gps-tracker-admin
+    runtime: static
+    rootDir: admin
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    buildFilter:
+      paths:
+        - admin/**
+    # Application React à une page : toutes les URLs servent index.html
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL          # URL de l'API, ex. https://gps-tracker-api.onrender.com
+        sync: false
