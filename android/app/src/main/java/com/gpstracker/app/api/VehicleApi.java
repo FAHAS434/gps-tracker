@@ -2,6 +2,11 @@ package com.gpstracker.app.api;
 
 import com.gpstracker.app.api.model.AlertItem;
 import com.gpstracker.app.api.model.DayTrips;
+import com.gpstracker.app.api.model.FuelSettings;
+import com.gpstracker.app.api.model.ListenInfo;
+import com.gpstracker.app.api.model.ListenRequest;
+import com.gpstracker.app.api.model.Mileage;
+import com.gpstracker.app.api.model.SpeedDay;
 import com.gpstracker.app.api.model.EngineCommand;
 import com.gpstracker.app.api.model.EngineStatus;
 import com.gpstracker.app.api.model.MarkReadRequest;
@@ -23,6 +28,7 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
+import retrofit2.http.PUT;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
@@ -48,6 +54,25 @@ public interface VehicleApi {
     /** Résumé du jour + trajets (départ -> arrivée). date au format YYYY-MM-DD. */
     @GET("vehicles/{id}/trips")
     Call<DayTrips> trips(@Path("id") int vehicleId, @Query("date") String date);
+
+    // ---------- Écoute à distance ----------
+
+    @GET("vehicles/{id}/listen")
+    Call<ListenInfo> listenInfo(@Path("id") int vehicleId);
+
+    @POST("vehicles/{id}/listen")
+    Call<ListenInfo.ListenCommand> listen(@Path("id") int vehicleId, @Body ListenRequest request);
+
+    // ---------- Vitesse, bilan, consommation ----------
+
+    @GET("vehicles/{id}/speed")
+    Call<SpeedDay> speed(@Path("id") int vehicleId, @Query("date") String date);
+
+    @GET("vehicles/{id}/mileage")
+    Call<Mileage> mileage(@Path("id") int vehicleId);
+
+    @PUT("vehicles/{id}/fuel")
+    Call<Vehicle> setFuel(@Path("id") int vehicleId, @Body FuelSettings settings);
 
     // ---------- Alertes ----------
 

@@ -1,28 +1,41 @@
 package com.gpstracker.app.ui;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.Toast;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.gpstracker.app.R;
 import com.gpstracker.app.api.ApiClient;
 import com.gpstracker.app.api.ApiErrors;
+import com.gpstracker.app.api.model.FuelSettings;
+import com.gpstracker.app.api.model.Mileage;
 import com.gpstracker.app.api.model.MileageReport;
+import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.api.model.ReportRow;
 import com.gpstracker.app.demo.DemoBanner;
 import com.gpstracker.app.util.PositionFormatter;
 import com.gpstracker.app.util.ReportFormat;
+import com.gpstracker.app.util.StatsMath;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -57,6 +70,10 @@ public class ReportsActivity extends AppCompatActivity {
     private ProgressBar progress;
     private final RowAdapter adapter = new RowAdapter();
     private Call<MileageReport> pendingCall;
+    private LinearLayout mileageRows;
+    private Button fuelButton;
+    private Double fuelL100;
+    private Double fuelPrice;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,6 +98,10 @@ public class ReportsActivity extends AppCompatActivity {
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setAdapter(adapter);
 
+        mileageRows = findViewById(R.id.mileageRows);
+        fuelButton = findViewById(R.id.fuelButton);
+        fuelButton.setOnClickListener(v -> editFuel());
+
         previousButton.setOnClickListener(v -> shift(-1));
         nextButton.setOnClickListener(v -> shift(1));
         // Retour : de la vue "mois" vers la vue "année", puis fermeture
@@ -91,6 +112,167 @@ public class ReportsActivity extends AppCompatActivity {
             }
         });
         load();
+        loadMileage();
+    }
+
+    // ---------- Bilan (jour / semaine / mois) ----------
+
+    private void loadMileage() {
+        ApiClient.vehicles(this).mileage(vehicleId).enqueue(new Callback<Mileage>() {
+            @Override
+            public void onResponse(@NonNull Call<Mileage> call, @NonNull Response<Mileage> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    showMileage(response.body());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Mileage> call, @NonNull Throwable t) {
+                // le rapport en dessous affiche déjà l'erreur réseau
+            }
+        });
+    }
+
+    private void showMileage(Mileage m) {
+        fuelL100 = m.fuelConsumptionL100;
+        fuelPrice = m.fuelPriceDh;
+        if (fuelL100 == null) {
+            fuelButton.setText(R.string.fuel_not_set);
+        } else if (fuelPrice == null) {
+            fuelButton.setText(getString(R.string.fuel_settings_no_price, decimal(fuelL100)));
+        } else {
+            fuelButton.setText(getString(R.string.fuel_settings, decimal(fuelL100), StatsMath.money(fuelPrice, locale())));
+        }
+        mileageRows.removeAllViews();
+        if (m.periods == null) {
+            return;
+        }
+        for (Mileage.Period p : m.periods) {
+            int title;
+            int versus;
+            if ("week".equals(p.period)) {
+                title = R.string.mileage_week;
+                versus = R.string.mileage_vs_week;
+            } else if ("month".equals(p.period)) {
+                title = R.string.mileage_month;
+                versus = R.string.mileage_vs_month;
+            } else {
+                title = R.string.mileage_day;
+                versus = R.string.mileage_vs_day;
+            }
+            String value = km(p.distanceKm);
+            if (p.fuelLiters != null) {
+                value += " · " + fuel(p.fuelLiters, p.fuelCostDh);
+            }
+            String change = getString(R.string.mileage_change, StatsMath.change(p.changePercent, p.changeKm, locale()),
+                    km(p.previousKm));
+            addMileageRow(getString(title), value, getString(versus, change), p.changeKm);
+        }
+    }
+
+    private void addMileageRow(String title, String value, String detail, double changeKm) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(4 * getResources().getDisplayMetrics().density);
+        row.setPadding(0, pad, 0, pad);
+
+        LinearLayout line = new LinearLayout(this);
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        line.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        TextView v = new TextView(this);
+        v.setText(value);
+        v.setTextColor(ContextCompat.getColor(this, R.color.primary));
+        v.setTypeface(v.getTypeface(), android.graphics.Typeface.BOLD);
+        line.addView(v);
+        row.addView(line);
+
+        TextView d = new TextView(this);
+        d.setText(detail);
+        d.setTextSize(12);
+        // Plus de km que la période précédente : orange ; moins : vert
+        d.setTextColor(changeKm > 0 ? Color.parseColor("#E65100")
+                : changeKm < 0 ? Color.parseColor("#2E7D32") : ContextCompat.getColor(this, R.color.text_secondary));
+        row.addView(d);
+        mileageRows.addView(row);
+    }
+
+    // ---------- Consommation estimée ----------
+
+    private void editFuel() {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, 0);
+        TextInputEditText consumption = decimalField(box, R.string.fuel_consumption_hint, fuelL100);
+        TextInputEditText price = decimalField(box, R.string.fuel_price_hint, fuelPrice);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.fuel_dialog_title)
+                .setView(box)
+                .setPositiveButton(R.string.server_save, (d, w) -> saveFuel(
+                        StatsMath.parseDecimal(text(consumption)), StatsMath.parseDecimal(text(price))))
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private TextInputEditText decimalField(LinearLayout box, int hint, Double value) {
+        TextInputLayout layout = new TextInputLayout(this);
+        layout.setHint(getString(hint));
+        TextInputEditText input = new TextInputEditText(layout.getContext());
+        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        if (value != null) {
+            input.setText(decimal(value));
+        }
+        layout.addView(input);
+        box.addView(layout);
+        return input;
+    }
+
+    private void saveFuel(Double consumption, Double price) {
+        boolean bad = (consumption != null && (consumption.isNaN() || consumption < 1 || consumption > 60))
+                || (price != null && (price.isNaN() || price < 1 || price > 100));
+        if (bad) {
+            Toast.makeText(this, R.string.fuel_invalid, Toast.LENGTH_LONG).show();
+            return;
+        }
+        ApiClient.vehicles(this).setFuel(vehicleId, new FuelSettings(consumption, price))
+                .enqueue(new Callback<Vehicle>() {
+                    @Override
+                    public void onResponse(@NonNull Call<Vehicle> call, @NonNull Response<Vehicle> response) {
+                        if (response.isSuccessful()) {
+                            Toast.makeText(ReportsActivity.this, R.string.fuel_saved, Toast.LENGTH_SHORT).show();
+                            loadMileage();
+                            load(); // litres et DH dans les lignes
+                        } else {
+                            String detail = ApiErrors.detail(response);
+                            Toast.makeText(ReportsActivity.this, detail != null ? detail
+                                    : getString(R.string.error_server, response.code()), Toast.LENGTH_LONG).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<Vehicle> call, @NonNull Throwable t) {
+                        Toast.makeText(ReportsActivity.this, R.string.error_network_short, Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    private String fuel(Double liters, Double cost) {
+        return cost == null ? getString(R.string.fuel_liters_only, decimal(liters))
+                : getString(R.string.fuel_value, decimal(liters), StatsMath.money(cost, locale()));
+    }
+
+    /** 6.5 -> "6,5" ; 8.0 -> "8". */
+    private String decimal(double value) {
+        if (value == Math.rint(value)) {
+            return String.valueOf((long) value);
+        }
+        return PositionFormatter.oneDecimal(value, locale());
+    }
+
+    private static String text(TextInputEditText input) {
+        return input.getText() == null ? "" : input.getText().toString();
     }
 
     private void goBack() {
@@ -134,8 +316,13 @@ public class ReportsActivity extends AppCompatActivity {
                 progress.setVisibility(View.GONE);
                 MileageReport report = response.body();
                 if (response.isSuccessful() && report != null) {
-                    totalText.setText(getString(R.string.reports_total, km(report.totalKm),
-                            ReportFormat.duration(report.totalDrivingMinutes)));
+                    String total = getString(R.string.reports_total, km(report.totalKm),
+                            ReportFormat.duration(report.totalDrivingMinutes));
+                    if (report.totalFuelLiters != null) {
+                        total += "\n" + getString(R.string.reports_total_fuel,
+                                fuel(report.totalFuelLiters, report.totalFuelCostDh));
+                    }
+                    totalText.setText(total);
                     List<ReportRow> rows = yearView ? report.months : report.days;
                     // Plus récent en haut
                     List<ReportRow> reversed = new ArrayList<>(rows == null ? new ArrayList<>() : rows);
@@ -201,8 +388,12 @@ public class ReportsActivity extends AppCompatActivity {
             ReportRow row = rows.get(position);
             h.title.setText(months ? ReportFormat.month(row.month, locale()) : ReportFormat.day(row.date, locale()));
             h.value.setText(km(row.distanceKm));
-            h.detail.setText(getString(R.string.reports_detail, ReportFormat.duration(row.drivingMinutes),
-                    getString(R.string.speed_kmh, PositionFormatter.speedRounded(row.maxSpeedKmh))));
+            String detail = getString(R.string.reports_detail, ReportFormat.duration(row.drivingMinutes),
+                    getString(R.string.speed_kmh, PositionFormatter.speedRounded(row.maxSpeedKmh)));
+            if (row.fuelLiters != null) {
+                detail = getString(R.string.reports_detail_fuel, detail, fuel(row.fuelLiters, row.fuelCostDh));
+            }
+            h.detail.setText(detail);
             if (months) {
                 h.itemView.setOnClickListener(v -> {
                     month = YearMonth.parse(row.month);

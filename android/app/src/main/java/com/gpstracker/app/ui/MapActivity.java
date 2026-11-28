@@ -142,6 +142,7 @@ public class MapActivity extends AppCompatActivity {
 
     private ZoneController zones;
     private EngineController engine;
+    private ListenController listen;
     private Call<VehicleHistory> historyCall;
     private Call<DayTrips> tripsCall;
     private Call<VehicleStatus> statusCall;
@@ -183,6 +184,13 @@ public class MapActivity extends AppCompatActivity {
                 startActivity(reports);
                 return true;
             }
+            if (item.getItemId() == R.id.action_speed) {
+                Intent speed = new Intent(this, SpeedActivity.class);
+                speed.putExtra(SpeedActivity.EXTRA_VEHICLE_ID, vehicleId);
+                speed.putExtra(SpeedActivity.EXTRA_VEHICLE_NAME, name);
+                startActivity(speed);
+                return true;
+            }
             if (item.getItemId() == R.id.action_share) {
                 new ShareController(this, vehicleId, name).start();
                 return true;
@@ -209,11 +217,13 @@ public class MapActivity extends AppCompatActivity {
 
         zones = new ZoneController(this, map, vehicleId);
         engine = new EngineController(this, vehicleId, name, plate, findViewById(R.id.engineButton));
+        listen = new ListenController(this, vehicleId, findViewById(R.id.listenButton));
 
         loadHistory();
         loadTrips();
         zones.load();
         engine.load();
+        listen.load();
     }
 
     // ------------------------------------------------------------------ carte

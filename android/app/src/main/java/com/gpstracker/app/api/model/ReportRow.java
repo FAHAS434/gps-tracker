@@ -18,4 +18,11 @@ public class ReportRow {
 
     @SerializedName("max_speed_kmh")
     public double maxSpeedKmh;
+
+    /** Consommation estimée (null = non réglée). */
+    @SerializedName("fuel_liters")
+    public Double fuelLiters;
+
+    @SerializedName("fuel_cost_dh")
+    public Double fuelCostDh;
 }

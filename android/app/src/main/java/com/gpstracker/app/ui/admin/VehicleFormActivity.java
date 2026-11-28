@@ -46,6 +46,7 @@ public class VehicleFormActivity extends AdminBaseActivity {
     static final String EXTRA_IMEI = "imei";
     static final String EXTRA_USER_ID = "user_id";
     static final String EXTRA_LIMIT = "limit";
+    static final String EXTRA_LISTEN = "supports_listen";
     static final String EXTRA_REQUEST_ID = "request_id";
 
     private int vehicleId;      // -1 = création
@@ -58,6 +59,7 @@ public class VehicleFormActivity extends AdminBaseActivity {
     private TextInputEditText limit;
     private Spinner clientSpinner;
     private TextView errorText;
+    private android.widget.CheckBox listenCheck;
     private Button saveButton;
     private ProgressBar progress;
     private final List<UserResponse> clients = new ArrayList<>();
@@ -79,6 +81,7 @@ public class VehicleFormActivity extends AdminBaseActivity {
         if (v.speedLimitKmh != null) {
             i.putExtra(EXTRA_LIMIT, v.speedLimitKmh);
         }
+        i.putExtra(EXTRA_LISTEN, v.supportsListen);
         return i;
     }
 
@@ -107,6 +110,8 @@ public class VehicleFormActivity extends AdminBaseActivity {
         plate = findViewById(R.id.plateInput);
         imei = findViewById(R.id.imeiInput);
         limit = findViewById(R.id.limitInput);
+        listenCheck = findViewById(R.id.listenCheck);
+        listenCheck.setChecked(getIntent().getBooleanExtra(EXTRA_LISTEN, false));
         clientSpinner = findViewById(R.id.clientSpinner);
         errorText = findViewById(R.id.errorText);
         saveButton = findViewById(R.id.saveButton);
@@ -224,7 +229,7 @@ public class VehicleFormActivity extends AdminBaseActivity {
         }
         VehicleSaveRequest request = new VehicleSaveRequest(AdminInput.vehicleName(b, m), AdminInput.trim(b),
                 m.trim().isEmpty() ? null : m.trim(), AdminInput.plate(p), AdminInput.trim(i), clientId,
-                AdminInput.parseLimit(l));
+                AdminInput.parseLimit(l), listenCheck.isChecked());
         setLoading(true);
         Call<Vehicle> call = vehicleId < 0
                 ? ApiClient.admin(this).createVehicle(request)

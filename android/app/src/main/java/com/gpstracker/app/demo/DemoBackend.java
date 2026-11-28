@@ -3,6 +3,7 @@ package com.gpstracker.app.demo;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.gpstracker.app.util.StatsMath;
 
 import java.time.LocalDate;
 import java.time.ZonedDateTime;
@@ -46,6 +47,9 @@ public class DemoBackend {
         String imei;
         int userId;
         Integer speedLimit;
+        boolean supportsListen;
+        Double fuelL100;
+        Double fuelPrice;
 
         DemoVehicle(int id, String brand, String model, String plate, String imei, int userId, Integer speedLimit) {
             this.id = id;
@@ -126,6 +130,13 @@ public class DemoBackend {
         vehicles.add(new DemoVehicle(2, "Renault", "Kangoo", "23456-B-1", "DEMO000000000002", CLIENT_ID, 80));
         vehicles.add(new DemoVehicle(3, "Peugeot", "208", "34567-D-6", "DEMO000000000003", CLIENT_ID, null));
         vehicles.add(new DemoVehicle(4, "Fiat", "Doblo", "45678-H-6", SILENT_IMEI, 3, null));
+        // Écoute à distance : seul le boîtier de la Dacia la supporte
+        vehicles.get(0).supportsListen = true;
+        // Consommation estimée réglée sur la Dacia et le Kangoo (la 208 : à régler)
+        vehicles.get(0).fuelL100 = 6.5;
+        vehicles.get(0).fuelPrice = 13.2;
+        vehicles.get(1).fuelL100 = 7.8;
+        vehicles.get(1).fuelPrice = 13.2;
         // Zone de démonstration : le "domicile" de la Dacia (alertes de sortie le matin, d'entrée le soir)
         double[] home = DemoSimulation.home(vehicles.get(0).imei);
         zones.add(new DemoZone(nextZoneId++, 1, "Maison", home[0], home[1], 300, now.minusDays(2)));
@@ -233,7 +244,8 @@ public class DemoBackend {
                 }
                 String action = p.length >= 3 ? p[2] : "";
                 if (SILENT_IMEI.equals(v.imei) && (action.equals("position") || action.equals("history")
-                        || action.equals("status") || action.equals("trips"))) {
+                        || action.equals("status") || action.equals("trips") || action.equals("speed")
+                        || action.equals("mileage"))) {
                     return error(404, "Aucune position reçue de ce traceur pour l'instant");
                 }
                 switch (method + " " + action) {
@@ -261,6 +273,16 @@ public class DemoBackend {
                         return trips(v, query.get("date"), now);
                     case "GET reports":
                         return report(v, p.length >= 4 ? p[3] : "", query, now);
+                    case "GET listen":
+                        return listenInfo(v);
+                    case "POST listen":
+                        return listen(v, body, now);
+                    case "GET speed":
+                        return speed(v, query.get("date"), now);
+                    case "GET mileage":
+                        return mileage(v, now);
+                    case "PUT fuel":
+                        return setFuel(v, body);
                     default:
                         break;
                 }
@@ -297,7 +319,9 @@ public class DemoBackend {
 
     private Map<String, Object> vehicleJson(DemoVehicle v) {
         return map("id", v.id, "name", v.name, "brand", v.brand, "model", v.model, "plate", v.plate,
-                "imei", v.imei, "user_id", v.userId, "speed_limit_kmh", v.speedLimit);
+                "imei", v.imei, "user_id", v.userId, "speed_limit_kmh", v.speedLimit,
+                "supports_listen", v.supportsListen, "fuel_consumption_l100", v.fuelL100,
+                "fuel_price_dh", v.fuelPrice);
     }
 
     private Map<String, Object> positionJson(DemoVehicle v, DemoSimulation.Point pt, boolean withVehicle) {
@@ -747,6 +771,9 @@ public class DemoBackend {
         if (o.has("speed_limit_kmh")) {
             v.speedLimit = o.get("speed_limit_kmh").isJsonNull() ? null : o.get("speed_limit_kmh").getAsInt();
         }
+        if (o.has("supports_listen") && !o.get("supports_listen").isJsonNull()) {
+            v.supportsListen = o.get("supports_listen").getAsBoolean();
+        }
         return reply(existing == null ? 201 : 200, vehicleJson(v));
     }
 
@@ -790,13 +817,17 @@ public class DemoBackend {
             for (int d = 1; d <= lastDay; d++) {
                 DemoSimulation.DayStats s = dayStats(v, month.atDay(d), now);
                 days.add(map("date", s.day.toString(), "distance_km", s.distanceKm,
-                        "driving_minutes", s.drivingMinutes, "max_speed_kmh", s.maxSpeedKmh));
+                        "driving_minutes", s.drivingMinutes, "max_speed_kmh", s.maxSpeedKmh,
+                        "fuel_liters", StatsMath.liters(s.distanceKm, v.fuelL100),
+                        "fuel_cost_dh", StatsMath.cost(s.distanceKm, v.fuelL100, v.fuelPrice)));
                 total += s.distanceKm;
                 minutes += s.drivingMinutes;
             }
             return ok(map("vehicle_id", v.id, "vehicle_name", v.name, "plate", v.plate, "month", month.toString(),
                     "simulated", true, "total_km", Math.round(total * 10) / 10.0,
-                    "total_driving_minutes", minutes, "days", days));
+                    "total_driving_minutes", minutes,
+                    "total_fuel_liters", StatsMath.liters(total, v.fuelL100),
+                    "total_fuel_cost_dh", StatsMath.cost(total, v.fuelL100, v.fuelPrice), "days", days));
         }
         if (kind.equals("monthly")) {
             int year;
@@ -825,15 +856,187 @@ public class DemoBackend {
                     max = Math.max(max, s.maxSpeedKmh);
                 }
                 months.add(map("month", ym.toString(), "distance_km", Math.round(km * 10) / 10.0,
-                        "driving_minutes", mins, "max_speed_kmh", max));
+                        "driving_minutes", mins, "max_speed_kmh", max,
+                        "fuel_liters", StatsMath.liters(km, v.fuelL100),
+                        "fuel_cost_dh", StatsMath.cost(km, v.fuelL100, v.fuelPrice)));
                 total += km;
                 minutes += mins;
             }
             return ok(map("vehicle_id", v.id, "vehicle_name", v.name, "plate", v.plate, "year", year,
                     "simulated", true, "total_km", Math.round(total * 10) / 10.0,
-                    "total_driving_minutes", minutes, "months", months));
+                    "total_driving_minutes", minutes,
+                    "total_fuel_liters", StatsMath.liters(total, v.fuelL100),
+                    "total_fuel_cost_dh", StatsMath.cost(total, v.fuelL100, v.fuelPrice), "months", months));
         }
         return error(404, "Introuvable");
+    }
+
+    // ------------------------------------------------------------------ écoute à distance
+
+    static final String CONSENT_TEXT = "J'atteste être le propriétaire (ou l'utilisateur légitime) de ce véhicule. "
+            + "Je m'engage à n'utiliser l'écoute à distance que dans le respect de la loi, notamment de la loi "
+            + "marocaine n° 09-08 relative à la protection des données personnelles et des règles sur la vie "
+            + "privée : écouter une personne à son insu peut constituer une infraction. J'informerai les "
+            + "conducteurs et passagers de cette fonction. Chaque utilisation est enregistrée (date, compte, "
+            + "numéro appelé).";
+
+    private boolean listenConsent;
+    private final Map<Integer, List<Map<String, Object>>> listenLog = new HashMap<>();
+    private int nextListenId = 1;
+
+    private Reply listenInfo(DemoVehicle v) {
+        boolean owner = v.userId == currentUserId();
+        DemoUser u = user(currentUserId());
+        List<Map<String, Object>> log = listenLog.getOrDefault(v.id, Collections.emptyList());
+        return ok(map("supported", v.supportsListen, "allowed", v.supportsListen && owner,
+                "consent_given", listenConsent && owner, "consent_text", CONSENT_TEXT,
+                "consent_version", "2026-11", "phone", owner ? u.phone : null,
+                "commands", owner ? log : Collections.emptyList()));
+    }
+
+    private Reply listen(DemoVehicle v, String body, ZonedDateTime now) {
+        if (v.userId != currentUserId()) {
+            return error(403, "Seul le propriétaire du véhicule peut utiliser l'écoute");
+        }
+        if (!v.supportsListen) {
+            return error(409, "Le boîtier de ce véhicule ne supporte pas l'écoute à distance");
+        }
+        JsonObject o = parse(body);
+        if (o == null) {
+            return error(422, "Corps de requête invalide");
+        }
+        if (!listenConsent) {
+            if (!o.has("consent") || o.get("consent").isJsonNull() || !o.get("consent").getAsBoolean()) {
+                return error(428, "Vous devez accepter les conditions d'utilisation de l'écoute");
+            }
+            listenConsent = true;
+        }
+        DemoUser u = user(currentUserId());
+        String phone = text(o, "phone");
+        if (!phone.isEmpty()) {
+            if (!phone.matches("^\\+?[0-9][0-9 .-]{5,19}$")) {
+                return error(422, "Numéro de téléphone invalide");
+            }
+            u.phone = phone;
+        }
+        if (u.phone == null || u.phone.isEmpty()) {
+            return error(422, "Indiquez le numéro de téléphone que le boîtier doit appeler");
+        }
+        Map<String, Object> entry = map("id", nextListenId++, "vehicle_id", v.id, "user_email", u.email,
+                "phone", u.phone, "status", "simulated",
+                "detail", "Mode démo : demande enregistrée, aucun appel ne sera passé",
+                "created_at", ISO.format(now));
+        listenLog.computeIfAbsent(v.id, k -> new ArrayList<>()).add(0, entry);
+        return ok(entry);
+    }
+
+    // ------------------------------------------------------------------ vitesse, bilan, consommation
+
+    private Reply speed(DemoVehicle v, String dateText, ZonedDateTime now) {
+        LocalDate day;
+        try {
+            day = LocalDate.parse(dateText == null ? "" : dateText);
+        } catch (DateTimeParseException e) {
+            return error(422, "Date invalide (format YYYY-MM-DD)");
+        }
+        if (day.isAfter(now.toLocalDate())) {
+            return error(422, "La date ne peut pas être dans le futur");
+        }
+        List<DemoSimulation.Point> points = DemoSimulation.history(v.imei, day, now);
+        // Courbe : la vitesse MAX de chaque tranche de 2 minutes (comme le serveur)
+        Map<Integer, DemoSimulation.Point> buckets = new java.util.TreeMap<>();
+        DemoSimulation.Point top = null;
+        for (DemoSimulation.Point pt : points) {
+            int key = (pt.time.getHour() * 60 + pt.time.getMinute()) / 2;
+            DemoSimulation.Point best = buckets.get(key);
+            if (best == null || pt.speedKmh > best.speedKmh) {
+                buckets.put(key, pt);
+            }
+            if (top == null || pt.speedKmh > top.speedKmh) {
+                top = pt;
+            }
+        }
+        List<Object> curve = new ArrayList<>();
+        for (DemoSimulation.Point pt : buckets.values()) {
+            curve.add(map("time", ISO.format(pt.time), "speed_kmh", Math.round(pt.speedKmh * 10) / 10.0));
+        }
+        // Dépassements : points consécutifs au-dessus de la limite
+        List<Object> overs = new ArrayList<>();
+        if (v.speedLimit != null) {
+            List<DemoSimulation.Point> episode = new ArrayList<>();
+            for (int i = 0; i <= points.size(); i++) {
+                DemoSimulation.Point pt = i < points.size() ? points.get(i) : null;
+                if (pt != null && pt.speedKmh > v.speedLimit) {
+                    episode.add(pt);
+                    continue;
+                }
+                if (!episode.isEmpty()) {
+                    double max = 0;
+                    for (DemoSimulation.Point e : episode) {
+                        max = Math.max(max, e.speedKmh);
+                    }
+                    ZonedDateTime start = episode.get(0).time;
+                    ZonedDateTime end = episode.get(episode.size() - 1).time;
+                    long minutes = Math.max(1, Math.round(java.time.Duration.between(start, end).getSeconds() / 60.0));
+                    overs.add(map("start", ISO.format(start), "end", ISO.format(end),
+                            "max_speed_kmh", Math.round(max * 10) / 10.0, "duration_minutes", minutes));
+                    episode.clear();
+                }
+            }
+        }
+        boolean hasTop = top != null && top.speedKmh > 0;
+        return ok(map("vehicle_id", v.id, "date", day.toString(), "simulated", true,
+                "speed_limit_kmh", v.speedLimit,
+                "max_speed_kmh", top == null ? 0.0 : Math.round(top.speedKmh * 10) / 10.0,
+                "max_speed_at", hasTop ? ISO.format(top.time) : null,
+                "points", curve, "overspeeds", overs));
+    }
+
+    private double km(DemoVehicle v, LocalDate from, LocalDate to, ZonedDateTime now) {
+        double total = 0;
+        for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
+            total += dayStats(v, d, now).distanceKm;
+        }
+        return Math.round(total * 10) / 10.0;
+    }
+
+    private Reply mileage(DemoVehicle v, ZonedDateTime now) {
+        String[] names = {"day", "week", "month"};
+        LocalDate[][] bounds = StatsMath.periods(now.toLocalDate());
+        List<Object> periods = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            LocalDate[] b = bounds[i];
+            double current = km(v, b[0], b[1], now);
+            double previous = km(v, b[2], b[3], now);
+            periods.add(map("period", names[i], "start", b[0].toString(), "end", b[1].toString(),
+                    "distance_km", current, "previous_start", b[2].toString(), "previous_end", b[3].toString(),
+                    "previous_km", previous, "change_km", Math.round((current - previous) * 10) / 10.0,
+                    "change_percent", previous > 0 ? (double) Math.round((current - previous) / previous * 100) : null,
+                    "fuel_liters", StatsMath.liters(current, v.fuelL100),
+                    "fuel_cost_dh", StatsMath.cost(current, v.fuelL100, v.fuelPrice),
+                    "previous_fuel_cost_dh", StatsMath.cost(previous, v.fuelL100, v.fuelPrice)));
+        }
+        return ok(map("vehicle_id", v.id, "simulated", true, "fuel_consumption_l100", v.fuelL100,
+                "fuel_price_dh", v.fuelPrice, "periods", periods));
+    }
+
+    private Reply setFuel(DemoVehicle v, String body) {
+        JsonObject o = parse(body);
+        if (o == null) {
+            return error(422, "Corps de requête invalide");
+        }
+        Double l100 = number(o, "fuel_consumption_l100");
+        Double price = number(o, "fuel_price_dh");
+        if ((l100 != null && (l100 < 1 || l100 > 60)) || (price != null && (price < 1 || price > 100))) {
+            return error(422, "Consommation : 1 à 60 L/100 km ; prix : 1 à 100 DH");
+        }
+        v.fuelL100 = l100;
+        v.fuelPrice = price;
+        return ok(vehicleJson(v));
+    }
+
+    private static Double number(JsonObject o, String key) {
+        return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsDouble() : null;
     }
 
     // ------------------------------------------------------------------ utilitaires JSON

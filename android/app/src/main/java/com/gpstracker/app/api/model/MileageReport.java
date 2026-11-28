@@ -18,6 +18,12 @@ public class MileageReport {
     @SerializedName("total_driving_minutes")
     public int totalDrivingMinutes;
 
+    @SerializedName("total_fuel_liters")
+    public Double totalFuelLiters;
+
+    @SerializedName("total_fuel_cost_dh")
+    public Double totalFuelCostDh;
+
     /** Rapport journalier d'un mois. */
     public List<ReportRow> days;
 

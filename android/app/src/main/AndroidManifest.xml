@@ -43,6 +43,11 @@
             android:exported="false"
             android:parentActivityName=".ui.MapActivity" />
 
+        <activity
+            android:name=".ui.SpeedActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MapActivity" />
+
         <!-- Espace admin : non exporté, et chaque écran revérifie le rôle auprès du serveur -->
         <activity
             android:name=".ui.admin.AdminActivity"

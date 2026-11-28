@@ -324,4 +324,58 @@
     <string name="replay_pause">إيقاف مؤقت</string>
     <string name="replay_position">%1$s · %2$s</string>
     <string name="replay_hint">إعادة التشغيل: اضغط ▶ أو اسحب المؤشر</string>
+
+    <!-- Écoute à distance -->
+    <string name="listen_button">الاستماع إلى المركبة</string>
+    <string name="listen_consent_title">الاستماع عن بعد: الشروط</string>
+    <string name="listen_consent_check">قرأت هذه الشروط وأوافق عليها</string>
+    <string name="listen_phone_hint">الرقم الذي سيتصل به الجهاز (مثال +212 6 12 34 56 78)</string>
+    <string name="listen_confirm_title">الاستماع إلى المركبة؟</string>
+    <string name="listen_confirm_message">سيتصل الجهاز بالرقم %1$s. أجب للاستماع إلى داخل المركبة.</string>
+    <string name="listen_confirm_no_phone">أدخل الرقم الذي يجب أن يتصل به الجهاز.</string>
+    <string name="listen_send">بدء الاتصال</string>
+    <string name="listen_history">السجل</string>
+    <string name="listen_history_title">سجل الاستماع</string>
+    <string name="listen_history_empty">لا يوجد أي استخدام حتى الآن.</string>
+    <string name="listen_sent">تم إرسال الأمر: سيتصل الجهاز بالرقم %1$s.</string>
+    <string name="listen_simulated">محاكاة: تم تسجيل الطلب، لن يتم أي اتصال (%1$s).</string>
+    <string name="listen_status_sent">مرسل</string>
+    <string name="listen_status_simulated">محاكاة</string>
+    <string name="listen_status_failed">فشل</string>
+    <string name="listen_log_line">%1$s · %2$s · %3$s</string>
+    <!-- Vitesse -->
+    <string name="speed_menu">سرعة اليوم</string>
+    <string name="speed_title">السرعة</string>
+    <string name="speed_max">السرعة القصوى: %1$s على الساعة %2$s</string>
+    <string name="speed_max_none">لا توجد تنقلات في هذا اليوم</string>
+    <string name="speed_limit">الحد: %1$s</string>
+    <string name="speed_no_limit">لم يتم ضبط حد للسرعة (لا يتم حساب التجاوزات)</string>
+    <string name="speed_overspeeds_title">تجاوزات الحد</string>
+    <string name="speed_overspeeds_none">لا توجد تجاوزات</string>
+    <string name="speed_overspeed_line">%1$s ← %2$s · %3$s · أقصى %4$s</string>
+    <string name="speed_chart_description">رسم بياني لسرعة اليوم</string>
+    <string name="speed_touch_value">%1$s: %2$s</string>
+    <!-- Bilan kilométrage + consommation -->
+    <string name="mileage_title">الحصيلة</string>
+    <string name="mileage_day">اليوم</string>
+    <string name="mileage_week">هذا الأسبوع</string>
+    <string name="mileage_month">هذا الشهر</string>
+    <string name="mileage_vs_day">مقارنة بالأمس: %1$s</string>
+    <string name="mileage_vs_week">مقارنة بنفس أيام الأسبوع الماضي: %1$s</string>
+    <string name="mileage_vs_month">مقارنة بنفس الفترة من الشهر الماضي: %1$s</string>
+    <string name="mileage_change">%1$s (%2$s)</string>
+    <string name="fuel_value">%1$s لتر · %2$s درهم</string>
+    <string name="fuel_liters_only">%1$s لتر</string>
+    <string name="fuel_settings">الاستهلاك: %1$s لتر/100 كم · %2$s درهم/لتر</string>
+    <string name="fuel_settings_no_price">الاستهلاك: %1$s لتر/100 كم (ثمن اللتر غير محدد)</string>
+    <string name="fuel_not_set">الاستهلاك غير محدد: اضغط لتقديره باللتر والدرهم</string>
+    <string name="fuel_dialog_title">الاستهلاك التقديري</string>
+    <string name="fuel_consumption_hint">الاستهلاك (لتر/100 كم)</string>
+    <string name="fuel_price_hint">ثمن اللتر (درهم)</string>
+    <string name="fuel_invalid">الاستهلاك: من 1 إلى 60 لتر/100 كم؛ الثمن: من 1 إلى 100 درهم</string>
+    <string name="fuel_saved">تم حفظ الاستهلاك</string>
+    <string name="reports_detail_fuel">%1$s · %2$s</string>
+    <string name="reports_total_fuel">الوقود التقديري: %1$s</string>
+    <!-- Admin : option du boîtier -->
+    <string name="admin_vehicle_listen">الجهاز يدعم الاستماع عن بعد</string>
 </resources>

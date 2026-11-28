@@ -8,6 +8,10 @@
         app:iconTint="@color/on_primary"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_speed"
+        android:title="@string/speed_menu"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_reports"
         android:title="@string/reports_title"
         app:showAsAction="never" />

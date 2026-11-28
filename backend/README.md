@@ -316,6 +316,26 @@ Champs ajoutés : `phone` (clients, facultatif) ; `brand` / `model` (véhicules,
   User-Agent identifiable, au plus 4 requêtes par appel (le reste est complété aux appels
   suivants). `GEOCODING_ENABLED=false` pour désactiver.
 
+## Écoute à distance, vitesse, bilan, consommation
+
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/vehicles/{id}/listen` | `allowed` = boîtier compatible **et** propriétaire ; texte légal, consentement déjà donné ?, numéro, journal (20 dernières) |
+| POST | `/vehicles/{id}/listen` | `{"consent": true, "phone": "+212…"}` → le boîtier appelle le numéro du propriétaire |
+| GET | `/vehicles/{id}/speed?date=` | courbe de vitesse (max par tranche de 2 min), vitesse max + heure, **dépassements** de la limite |
+| GET | `/vehicles/{id}/mileage` | km **jour / semaine / mois** + comparaison avec la période précédente de même longueur, litres et DH estimés |
+| PUT | `/vehicles/{id}/fuel` | `{"fuel_consumption_l100": 6.5, "fuel_price_dh": 13.2}` (propriétaire ou admin ; `null` = effacer) |
+
+- **Écoute** : réservée au **propriétaire** (403 pour l'admin), seulement si l'admin a coché
+  « supporte l'écoute » (`supports_listen`, sinon 409). **Consentement légal obligatoire** à la
+  1re utilisation (428 sinon), mémorisé sur le compte (`listen_consent_at`). **Chaque utilisation
+  est journalisée** (`listen_commands` : compte, numéro, statut). Mode réel : commande Traccar
+  `custom` avec le texte `LISTEN_COMMAND_TEMPLATE` (défaut `MONITOR,{phone}#`, GT06 et compatibles) ;
+  **vérifiez la notice SMS de votre boîtier** : certains modèles attendent un autre texte.
+- **Bilan** : semaine = du lundi à aujourd'hui vs les mêmes jours de la semaine dernière ;
+  mois = du 1er à aujourd'hui vs du 1er au même jour du mois dernier ; jour = aujourd'hui vs hier.
+- **Consommation** : estimation (km × L/100 km), ajoutée aussi aux rapports journaliers et mensuels.
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test

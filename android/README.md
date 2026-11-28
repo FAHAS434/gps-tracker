@@ -43,6 +43,12 @@
       **toucher un trajet = il s'affiche seul** sur la carte (départ 🟢, arrivée 🔴), « Toute la journée » pour revenir
     - **Boîtier** : batterie du véhicule et du boîtier, satellites GPS, signal GSM, dernière communication
       (« Non fourni par le boîtier » si Traccar ne donne pas la valeur)
+    - **Écouter le véhicule** : visible seulement pour le **propriétaire** si le boîtier le supporte ;
+      1re fois : texte légal + case à cocher obligatoire ; le boîtier appelle votre numéro ; bouton « Journal »
+  - **vitesse** (menu ⋮ → Vitesse de la journée) : graphique 0 h → 24 h (toucher = valeur),
+    vitesse max, **dépassements** de la limite en rouge, jours précédents ◀ ▶
+  - **bilan** (en haut de l'écran Kilométrage) : jour / semaine / mois comparés à la période précédente ;
+    **consommation** réglable (L/100 km + prix du litre) → litres et coût en DH par jour et par mois
   - **zones** : appui long sur la carte → nom + rayon ; toucher une zone (ou menu ⋮ → Zones)
     pour la supprimer ; alerte à l'entrée et à la sortie
   - **coupure moteur** : bouton avec **double confirmation** ; refusée par le serveur si le

@@ -297,4 +297,58 @@
     <string name="replay_pause">Pause</string>
     <string name="replay_position">%1$s · %2$s</string>
     <string name="replay_hint">Relecture : appuyez sur ▶ ou faites glisser le curseur</string>
+
+    <!-- Écoute à distance -->
+    <string name="listen_button">Écouter le véhicule</string>
+    <string name="listen_consent_title">Écoute à distance : conditions</string>
+    <string name="listen_consent_check">J\'ai lu et j\'accepte ces conditions</string>
+    <string name="listen_phone_hint">Numéro à rappeler (ex. +212 6 12 34 56 78)</string>
+    <string name="listen_confirm_title">Écouter le véhicule ?</string>
+    <string name="listen_confirm_message">Le boîtier va appeler le %1$s. Décrochez pour écouter l\'intérieur du véhicule.</string>
+    <string name="listen_confirm_no_phone">Indiquez le numéro que le boîtier doit appeler.</string>
+    <string name="listen_send">Lancer l\'appel</string>
+    <string name="listen_history">Journal</string>
+    <string name="listen_history_title">Journal de l\'écoute</string>
+    <string name="listen_history_empty">Aucune utilisation pour l\'instant.</string>
+    <string name="listen_sent">Commande envoyée : le boîtier va appeler le %1$s.</string>
+    <string name="listen_simulated">Simulation : demande enregistrée, aucun appel ne sera passé (%1$s).</string>
+    <string name="listen_status_sent">envoyée</string>
+    <string name="listen_status_simulated">simulée</string>
+    <string name="listen_status_failed">échec</string>
+    <string name="listen_log_line">%1$s · %2$s · %3$s</string>
+    <!-- Vitesse -->
+    <string name="speed_menu">Vitesse de la journée</string>
+    <string name="speed_title">Vitesse</string>
+    <string name="speed_max">Vitesse max : %1$s à %2$s</string>
+    <string name="speed_max_none">Pas de déplacement ce jour-là</string>
+    <string name="speed_limit">Limite : %1$s</string>
+    <string name="speed_no_limit">Aucune limite de vitesse réglée (pas de dépassements calculés)</string>
+    <string name="speed_overspeeds_title">Dépassements de la limite</string>
+    <string name="speed_overspeeds_none">Aucun dépassement</string>
+    <string name="speed_overspeed_line">%1$s → %2$s · %3$s · max %4$s</string>
+    <string name="speed_chart_description">Graphique de la vitesse sur la journée</string>
+    <string name="speed_touch_value">%1$s : %2$s</string>
+    <!-- Bilan kilométrage + consommation -->
+    <string name="mileage_title">Bilan</string>
+    <string name="mileage_day">Aujourd\'hui</string>
+    <string name="mileage_week">Cette semaine</string>
+    <string name="mileage_month">Ce mois</string>
+    <string name="mileage_vs_day">vs hier : %1$s</string>
+    <string name="mileage_vs_week">vs mêmes jours sem. dernière : %1$s</string>
+    <string name="mileage_vs_month">vs même période mois dernier : %1$s</string>
+    <string name="mileage_change">%1$s (%2$s)</string>
+    <string name="fuel_value">%1$s L · %2$s DH</string>
+    <string name="fuel_liters_only">%1$s L</string>
+    <string name="fuel_settings">Consommation : %1$s L/100 km · %2$s DH/L</string>
+    <string name="fuel_settings_no_price">Consommation : %1$s L/100 km (prix du litre non réglé)</string>
+    <string name="fuel_not_set">Consommation non réglée : touchez pour l\'estimer en litres et en DH</string>
+    <string name="fuel_dialog_title">Consommation estimée</string>
+    <string name="fuel_consumption_hint">Consommation (L/100 km)</string>
+    <string name="fuel_price_hint">Prix du litre (DH)</string>
+    <string name="fuel_invalid">Consommation : 1 à 60 L/100 km ; prix : 1 à 100 DH</string>
+    <string name="fuel_saved">Consommation enregistrée</string>
+    <string name="reports_detail_fuel">%1$s · %2$s</string>
+    <string name="reports_total_fuel">Carburant estimé : %1$s</string>
+    <!-- Admin : option du boîtier -->
+    <string name="admin_vehicle_listen">Le boîtier supporte l\'écoute à distance</string>
 </resources>
