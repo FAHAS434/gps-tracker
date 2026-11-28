@@ -8,6 +8,7 @@ services:
     name: gps-tracker-api
     runtime: python
     plan: free
+    region: frankfurt   # proche du Maroc et de la base Neon (choisir Frankfurt aussi sur Neon)
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
