@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     # Liste séparée par des virgules, ex : "http://localhost:5173,http://localhost:3000"
     cors_origins: str = "http://localhost:5173"
 
+    # JWT : la clé secrète est OBLIGATOIRE (pas de valeur par défaut)
+    jwt_secret_key: str
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60
+
     @property
     def database_url(self) -> URL:
         # URL.create gère les caractères spéciaux du mot de passe (@, :, /, ...)
