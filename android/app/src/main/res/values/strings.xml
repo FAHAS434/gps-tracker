@@ -23,4 +23,18 @@
     <string name="role_admin">Administrateur</string>
     <string name="role_client">Client</string>
     <string name="logout_button">Se déconnecter</string>
+    <string name="my_vehicles">Mes véhicules</string>
+    <string name="no_vehicles">Aucun véhicule pour le moment.</string>
+    <string name="imei_label">IMEI : %1$s</string>
+
+    <!-- Carte -->
+    <string name="loading_position">Chargement de la position…</string>
+    <string name="status_moving">En mouvement · %1$s</string>
+    <string name="status_stopped">À l\'arrêt</string>
+    <string name="simulated">simulé</string>
+    <string name="last_update">Dernière position : %1$s (%2$s)</string>
+    <string name="distance_today">Distance aujourd\'hui : %1$s</string>
+    <string name="map_attribution">© les contributeurs d\'OpenStreetMap</string>
+    <string name="error_vehicle_not_found">Véhicule introuvable</string>
+    <string name="error_positions_unavailable">Positions indisponibles (serveur sans source GPS)</string>
 </resources>

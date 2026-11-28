@@ -1,0 +1,290 @@
+package com.gpstracker.app.ui;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.gpstracker.app.BuildConfig;
+import com.gpstracker.app.R;
+import com.gpstracker.app.api.ApiClient;
+import com.gpstracker.app.api.model.Position;
+import com.gpstracker.app.api.model.VehicleHistory;
+import com.gpstracker.app.api.model.VehiclePosition;
+import com.gpstracker.app.auth.TokenManager;
+import com.gpstracker.app.util.PositionFormatter;
+
+import org.osmdroid.config.Configuration;
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.util.BoundingBox;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.CustomZoomButtonsController;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.Marker;
+import org.osmdroid.views.overlay.Polyline;
+
+import java.io.File;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/**
+ * Carte OpenStreetMap (osmdroid, sans clé API) d'un véhicule :
+ * - trajet du jour (GET /vehicles/{id}/history?date=aujourd'hui) en bleu
+ * - position actuelle (GET /vehicles/{id}/position), rafraîchie toutes les 30 s
+ */
+public class MapActivity extends AppCompatActivity {
+
+    public static final String EXTRA_VEHICLE_ID = "vehicle_id";
+    public static final String EXTRA_VEHICLE_NAME = "vehicle_name";
+    public static final String EXTRA_VEHICLE_PLATE = "vehicle_plate";
+
+    private static final long REFRESH_MS = 30_000;
+    private static final double DEFAULT_ZOOM = 15.0;
+    /** Centre de Casablanca, affiché avant la première position. */
+    private static final GeoPoint CASABLANCA = new GeoPoint(33.5731, -7.5898);
+
+    private int vehicleId;
+    private MapView map;
+    private Polyline track;
+    private Marker marker;
+    private TextView statusText;
+    private TextView detailText;
+    private ProgressBar progress;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable refreshTask = new Runnable() {
+        @Override
+        public void run() {
+            loadPosition();
+            handler.postDelayed(this, REFRESH_MS);
+        }
+    };
+
+    private Call<VehicleHistory> historyCall;
+    private Call<VehiclePosition> positionCall;
+    private String lastUpdateText;
+    private boolean firstPosition = true;
+    private boolean historyZoomed = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // osmdroid : identifiant de l'app (exigé par les serveurs OpenStreetMap)
+        // et cache des tuiles dans le dossier privé de l'app (aucune permission nécessaire)
+        File osmBase = new File(getCacheDir(), "osmdroid");
+        Configuration.getInstance().setUserAgentValue(BuildConfig.APPLICATION_ID);
+        Configuration.getInstance().setOsmdroidBasePath(osmBase);
+        Configuration.getInstance().setOsmdroidTileCache(new File(osmBase, "tiles"));
+
+        setContentView(R.layout.activity_map);
+
+        vehicleId = getIntent().getIntExtra(EXTRA_VEHICLE_ID, -1);
+        String name = getIntent().getStringExtra(EXTRA_VEHICLE_NAME);
+        String plate = getIntent().getStringExtra(EXTRA_VEHICLE_PLATE);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setTitle(name);
+        toolbar.setSubtitle(plate);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        statusText = findViewById(R.id.statusText);
+        detailText = findViewById(R.id.detailText);
+        progress = findViewById(R.id.progress);
+
+        map = findViewById(R.id.map);
+        map.setTileSource(TileSourceFactory.MAPNIK);
+        map.setMultiTouchControls(true);
+        map.getZoomController().setVisibility(CustomZoomButtonsController.Visibility.SHOW_AND_FADEOUT);
+        map.getController().setZoom(DEFAULT_ZOOM);
+        map.getController().setCenter(CASABLANCA);
+
+        // Trajet du jour
+        track = new Polyline(map);
+        track.getOutlinePaint().setColor(Color.parseColor("#1565C0"));
+        track.getOutlinePaint().setStrokeWidth(10f);
+        map.getOverlays().add(track);
+
+        // Position actuelle
+        marker = new Marker(map);
+        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        marker.setTitle(name);
+        map.getOverlays().add(marker);
+
+        loadHistory();
+    }
+
+    private void loadHistory() {
+        progress.setVisibility(View.VISIBLE);
+        String today = LocalDate.now().toString(); // format YYYY-MM-DD
+        historyCall = ApiClient.vehicles(this).history(vehicleId, today);
+        historyCall.enqueue(new Callback<VehicleHistory>() {
+            @Override
+            public void onResponse(@NonNull Call<VehicleHistory> call,
+                                   @NonNull Response<VehicleHistory> response) {
+                progress.setVisibility(View.GONE);
+                VehicleHistory history = response.body();
+                if (response.isSuccessful() && history != null && history.positions != null) {
+                    showHistory(history.positions);
+                } else {
+                    handleError(response.code());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<VehicleHistory> call, @NonNull Throwable t) {
+                if (!call.isCanceled()) {
+                    progress.setVisibility(View.GONE);
+                    statusText.setText(R.string.error_network);
+                }
+            }
+        });
+    }
+
+    private void showHistory(List<Position> positions) {
+        List<GeoPoint> points = new ArrayList<>();
+        for (Position p : positions) {
+            points.add(new GeoPoint(p.latitude, p.longitude));
+        }
+        track.setPoints(points);
+
+        // Cadrer la carte sur tout le trajet (après que la carte ait sa taille)
+        if (hasDistinctPoints(points)) {
+            historyZoomed = true;
+            BoundingBox box = BoundingBox.fromGeoPoints(points);
+            map.post(() -> map.zoomToBoundingBox(box, false, 80));
+        }
+        map.invalidate();
+        updateDistance();
+    }
+
+    private void loadPosition() {
+        positionCall = ApiClient.vehicles(this).position(vehicleId);
+        positionCall.enqueue(new Callback<VehiclePosition>() {
+            @Override
+            public void onResponse(@NonNull Call<VehiclePosition> call,
+                                   @NonNull Response<VehiclePosition> response) {
+                VehiclePosition pos = response.body();
+                if (response.isSuccessful() && pos != null) {
+                    showPosition(pos);
+                } else {
+                    handleError(response.code());
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<VehiclePosition> call, @NonNull Throwable t) {
+                if (!call.isCanceled()) {
+                    statusText.setText(R.string.error_network);
+                }
+            }
+        });
+    }
+
+    private void showPosition(VehiclePosition pos) {
+        GeoPoint point = new GeoPoint(pos.latitude, pos.longitude);
+        marker.setPosition(point);
+        marker.setSnippet(PositionFormatter.speed(pos.speedKmh));
+
+        // Prolonger le trajet avec la nouvelle position
+        track.addPoint(point);
+
+        // Sans historique (début de journée), on centre sur la position
+        if (firstPosition && !historyZoomed) {
+            map.getController().setCenter(point);
+        }
+        firstPosition = false;
+
+        String state = pos.moving
+                ? getString(R.string.status_moving, PositionFormatter.speed(pos.speedKmh))
+                : getString(R.string.status_stopped);
+        if (pos.simulated) {
+            state += " · " + getString(R.string.simulated);
+        }
+        statusText.setText(state);
+        lastUpdateText = getString(R.string.last_update,
+                PositionFormatter.time(pos.timestamp, ZoneId.systemDefault()),
+                PositionFormatter.ago(pos.timestamp, OffsetDateTime.now()));
+        updateDistance();
+        map.invalidate();
+    }
+
+    /** Ligne de détails : heure de la dernière position + distance parcourue aujourd'hui. */
+    private void updateDistance() {
+        List<GeoPoint> points = track.getActualPoints();
+        double[][] coords = new double[points.size()][];
+        for (int i = 0; i < points.size(); i++) {
+            coords[i] = new double[]{points.get(i).getLatitude(), points.get(i).getLongitude()};
+        }
+        String distance = getString(R.string.distance_today,
+                PositionFormatter.distance(PositionFormatter.distanceKm(coords)));
+        detailText.setText(lastUpdateText == null ? distance : lastUpdateText + "\n" + distance);
+    }
+
+    private static boolean hasDistinctPoints(List<GeoPoint> points) {
+        for (GeoPoint p : points) {
+            if (p.getLatitude() != points.get(0).getLatitude()
+                    || p.getLongitude() != points.get(0).getLongitude()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void handleError(int code) {
+        if (code == 401) {
+            // Session expirée : retour à la connexion
+            new TokenManager(this).clear();
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        } else if (code == 404) {
+            statusText.setText(R.string.error_vehicle_not_found);
+        } else if (code == 503) {
+            statusText.setText(R.string.error_positions_unavailable);
+        } else {
+            statusText.setText(getString(R.string.error_server, code));
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        map.onResume();
+        handler.post(refreshTask); // position tout de suite, puis toutes les 30 s
+    }
+
+    @Override
+    protected void onPause() {
+        handler.removeCallbacks(refreshTask);
+        map.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (historyCall != null) {
+            historyCall.cancel();
+        }
+        if (positionCall != null) {
+            positionCall.cancel();
+        }
+        super.onDestroy();
+    }
+}

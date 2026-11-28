@@ -1,8 +1,13 @@
 # Android - App GPS Tracker (Java + XML)
 
 - minSdk 26 (Android 8.0), targetSdk 35
-- Écran de connexion → `POST /auth/login` → token JWT gardé **chiffré** sur le téléphone
-- Écran principal → `GET /auth/me` avec le token (nom + rôle), bouton déconnexion
+- **Connexion** → `POST /auth/login` → token JWT gardé **chiffré** sur le téléphone
+- **Mes véhicules** → nom + rôle (`GET /auth/me`) et liste (`GET /vehicles`),
+  tirer vers le bas pour recharger, menu ⋮ → Se déconnecter
+- **Carte** (osmdroid / OpenStreetMap, **sans clé API**) :
+  - trajet du jour en bleu (`GET /vehicles/{id}/history?date=aujourd'hui`)
+  - position actuelle (`GET /vehicles/{id}/position`), rafraîchie toutes les **30 s**
+  - état (en mouvement / à l'arrêt), heure de la dernière position, distance du jour
 
 ## Changer l'URL de l'API
 
@@ -28,12 +33,17 @@ app/src/main/java/com/gpstracker/app/
 ├── api/
 │   ├── ApiClient.java           # Retrofit + ajout automatique du token
 │   ├── AuthApi.java             # /auth/login, /auth/me
-│   └── model/                   # LoginRequest, TokenResponse, UserResponse
+│   ├── VehicleApi.java          # /vehicles, /position, /history
+│   └── model/                   # LoginRequest, TokenResponse, UserResponse, Vehicle, Position...
 ├── auth/TokenManager.java       # token chiffré (Android Keystore, AES-GCM) + expiration
 ├── ui/
 │   ├── LoginActivity.java       # écran de connexion (écran de démarrage)
-│   └── MainActivity.java        # écran après connexion
-└── util/LoginValidator.java     # vérification du formulaire (testée avec JUnit)
+│   ├── MainActivity.java        # liste des véhicules
+│   ├── VehicleAdapter.java      # une carte par véhicule dans la liste
+│   └── MapActivity.java         # carte : position + trajet du jour
+└── util/
+    ├── LoginValidator.java      # vérification du formulaire (testée avec JUnit)
+    └── PositionFormatter.java   # heure, vitesse, distance (testée avec JUnit)
 ```
 
 ## Récupérer l'APK sans rien installer
@@ -53,6 +63,14 @@ Ouvrir le dossier `android/` dans Android Studio, ou en PowerShell :
 APK : `app\build\outputs\apk\debug\app-debug.apk`
 
 Tests unitaires : `.\gradlew.bat testDebugUnitTest`
+
+## Carte : à savoir
+
+- Les tuiles viennent des serveurs OpenStreetMap (usage raisonnable, OK pour le
+  développement). Pour une app publiée avec beaucoup d'utilisateurs, prévoir un
+  fournisseur de tuiles dédié (MapTiler, Stadia...) : une ligne à changer dans `MapActivity`.
+- La « date du jour » est celle du téléphone. Le backend utilise `Africa/Casablanca` :
+  même jour tant que le téléphone est réglé à l'heure du Maroc.
 
 ## Comptes de test (après `python seed.py` côté backend)
 

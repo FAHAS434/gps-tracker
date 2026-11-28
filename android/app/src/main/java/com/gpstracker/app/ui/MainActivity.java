@@ -3,33 +3,42 @@ package com.gpstracker.app.ui;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.google.android.material.appbar.MaterialToolbar;
 import com.gpstracker.app.R;
 import com.gpstracker.app.api.ApiClient;
 import com.gpstracker.app.api.model.UserResponse;
+import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.auth.TokenManager;
+
+import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Écran affiché après connexion. Appelle GET /auth/me avec le token
- * pour prouver qu'il fonctionne. (Les véhicules et la carte viendront ensuite.)
+ * Écran après connexion : nom + rôle de l'utilisateur (GET /auth/me)
+ * et liste de ses véhicules (GET /vehicles). Un clic ouvre la carte.
  */
 public class MainActivity extends AppCompatActivity {
 
     private TokenManager tokenManager;
     private TextView welcomeText;
     private TextView roleText;
-    private ProgressBar progress;
-    private Call<UserResponse> pendingCall;
+    private TextView emptyText;
+    private SwipeRefreshLayout swipeRefresh;
+    private VehicleAdapter adapter;
+
+    private Call<UserResponse> userCall;
+    private Call<List<Vehicle>> vehiclesCall;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,23 +50,38 @@ public class MainActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_main);
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_logout) {
+                logout();
+                return true;
+            }
+            return false;
+        });
+
         welcomeText = findViewById(R.id.welcomeText);
         roleText = findViewById(R.id.roleText);
-        progress = findViewById(R.id.progress);
-        Button logoutButton = findViewById(R.id.logoutButton);
-        logoutButton.setOnClickListener(v -> logout());
+        emptyText = findViewById(R.id.emptyText);
+        swipeRefresh = findViewById(R.id.swipeRefresh);
+
+        RecyclerView list = findViewById(R.id.vehicleList);
+        list.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new VehicleAdapter(this::openMap);
+        list.setAdapter(adapter);
+
+        // Tirer vers le bas = recharger
+        swipeRefresh.setOnRefreshListener(this::loadVehicles);
 
         loadCurrentUser();
+        loadVehicles();
     }
 
     private void loadCurrentUser() {
-        progress.setVisibility(View.VISIBLE);
-        pendingCall = ApiClient.auth(this).me();
-        pendingCall.enqueue(new Callback<UserResponse>() {
+        userCall = ApiClient.auth(this).me();
+        userCall.enqueue(new Callback<UserResponse>() {
             @Override
             public void onResponse(@NonNull Call<UserResponse> call,
                                    @NonNull Response<UserResponse> response) {
-                progress.setVisibility(View.GONE);
                 UserResponse user = response.body();
                 if (response.isSuccessful() && user != null) {
                     welcomeText.setText(getString(R.string.welcome, user.name));
@@ -68,20 +92,58 @@ public class MainActivity extends AppCompatActivity {
                 } else if (response.code() == 401) {
                     // Token refusé par le serveur (expiré, clé changée...) : retour à la connexion
                     logout();
-                } else {
-                    welcomeText.setText(getString(R.string.error_server, response.code()));
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<UserResponse> call, @NonNull Throwable t) {
+                // L'erreur réseau est déjà affichée par loadVehicles()
+            }
+        });
+    }
+
+    private void loadVehicles() {
+        swipeRefresh.setRefreshing(true);
+        vehiclesCall = ApiClient.vehicles(this).list();
+        vehiclesCall.enqueue(new Callback<List<Vehicle>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<Vehicle>> call,
+                                   @NonNull Response<List<Vehicle>> response) {
+                swipeRefresh.setRefreshing(false);
+                if (response.isSuccessful() && response.body() != null) {
+                    List<Vehicle> vehicles = response.body();
+                    adapter.setVehicles(vehicles);
+                    showMessage(vehicles.isEmpty() ? getString(R.string.no_vehicles) : null);
+                } else if (response.code() == 401) {
+                    logout();
+                } else {
+                    showMessage(getString(R.string.error_server, response.code()));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<Vehicle>> call, @NonNull Throwable t) {
                 if (call.isCanceled()) {
                     return;
                 }
-                progress.setVisibility(View.GONE);
-                welcomeText.setText(R.string.error_network);
+                swipeRefresh.setRefreshing(false);
+                showMessage(getString(R.string.error_network));
             }
         });
+    }
+
+    /** Affiche un message à la place de la liste (null = cacher). */
+    private void showMessage(String message) {
+        emptyText.setText(message);
+        emptyText.setVisibility(message == null ? View.GONE : View.VISIBLE);
+    }
+
+    private void openMap(Vehicle vehicle) {
+        Intent intent = new Intent(this, MapActivity.class);
+        intent.putExtra(MapActivity.EXTRA_VEHICLE_ID, vehicle.id);
+        intent.putExtra(MapActivity.EXTRA_VEHICLE_NAME, vehicle.name);
+        intent.putExtra(MapActivity.EXTRA_VEHICLE_PLATE, vehicle.plate);
+        startActivity(intent);
     }
 
     private void logout() {
@@ -96,8 +158,11 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        if (pendingCall != null) {
-            pendingCall.cancel();
+        if (userCall != null) {
+            userCall.cancel();
+        }
+        if (vehiclesCall != null) {
+            vehiclesCall.cancel();
         }
         super.onDestroy();
     }

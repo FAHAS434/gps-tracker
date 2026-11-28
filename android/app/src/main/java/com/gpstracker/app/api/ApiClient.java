@@ -17,20 +17,36 @@ import retrofit2.converter.gson.GsonConverterFactory;
 /** Crée (une seule fois) le client Retrofit qui parle à l'API. */
 public final class ApiClient {
 
+    private static volatile Retrofit retrofit;
     private static volatile AuthApi authApi;
+    private static volatile VehicleApi vehicleApi;
 
     private ApiClient() {
     }
 
     public static AuthApi auth(Context context) {
         if (authApi == null) {
+            authApi = retrofit(context).create(AuthApi.class);
+        }
+        return authApi;
+    }
+
+    public static VehicleApi vehicles(Context context) {
+        if (vehicleApi == null) {
+            vehicleApi = retrofit(context).create(VehicleApi.class);
+        }
+        return vehicleApi;
+    }
+
+    private static Retrofit retrofit(Context context) {
+        if (retrofit == null) {
             synchronized (ApiClient.class) {
-                if (authApi == null) {
-                    authApi = build(context.getApplicationContext()).create(AuthApi.class);
+                if (retrofit == null) {
+                    retrofit = build(context.getApplicationContext());
                 }
             }
         }
-        return authApi;
+        return retrofit;
     }
 
     private static Retrofit build(Context appContext) {
