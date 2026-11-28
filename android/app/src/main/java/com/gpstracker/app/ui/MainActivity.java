@@ -57,6 +57,14 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(new Intent(this, AlertsActivity.class));
                 return true;
             }
+            if (item.getItemId() == R.id.action_workshop) {
+                WorkshopContact.show(this);
+                return true;
+            }
+            if (item.getItemId() == R.id.action_account) {
+                startActivity(new Intent(this, AccountActivity.class));
+                return true;
+            }
             if (item.getItemId() == R.id.action_language) {
                 LanguageHelper.showPicker(this);
                 return true;

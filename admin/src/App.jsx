@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth.jsx";
 import Layout from "./components/Layout.jsx";
+import AccountPage from "./pages/AccountPage.jsx";
 import ClientsPage from "./pages/ClientsPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import VehiclesPage from "./pages/VehiclesPage.jsx";
@@ -25,6 +26,7 @@ export default function App() {
       >
         <Route path="/clients" element={<ClientsPage />} />
         <Route path="/vehicles" element={<VehiclesPage />} />
+        <Route path="/account" element={<AccountPage />} />
       </Route>
       <Route path="*" element={<Navigate to={user ? "/clients" : "/login"} replace />} />
     </Routes>

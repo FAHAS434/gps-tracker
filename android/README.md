@@ -5,6 +5,9 @@
 - **Connexion** → `POST /auth/login` → token JWT gardé **chiffré** sur le téléphone
 - **Mes véhicules** → nom + rôle (`GET /auth/me`) et liste (`GET /vehicles`),
   tirer vers le bas pour recharger, menu ⋮ → Se déconnecter
+- **Mon compte** (menu ⋮) : nom, email, rôle, changement du mot de passe
+- **Contacter l'atelier** (menu ⋮ ou Mon compte) : appel ou WhatsApp.
+  Numéro : `ApiConfig.WORKSHOP_PHONE` (**à remplacer** par le vrai numéro)
 - **Alertes** (icône 🔔) : contact allumé, survitesse, batterie débranchée, zones ;
   les nouvelles sont marquées comme lues à l'ouverture
 - **Carte** (osmdroid / OpenStreetMap, **sans clé API**) :

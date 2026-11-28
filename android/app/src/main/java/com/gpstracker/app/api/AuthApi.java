@@ -1,5 +1,6 @@
 package com.gpstracker.app.api;
 
+import com.gpstracker.app.api.model.ChangePasswordRequest;
 import com.gpstracker.app.api.model.LoginRequest;
 import com.gpstracker.app.api.model.TokenResponse;
 import com.gpstracker.app.api.model.UserResponse;
@@ -18,4 +19,8 @@ public interface AuthApi {
     /** Le token est ajouté automatiquement par ApiClient. */
     @GET("auth/me")
     Call<UserResponse> me();
+
+    /** 204 si OK ; 400 si le mot de passe actuel est faux. */
+    @POST("auth/change-password")
+    Call<Void> changePassword(@Body ChangePasswordRequest request);
 }

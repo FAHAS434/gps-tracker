@@ -25,6 +25,12 @@ public final class ApiConfig {
      */
     public static final int TIMEOUT_SECONDS = 60;
 
+    /**
+     * Numéro de l'atelier (bouton "Contacter l'atelier" : appel et WhatsApp).
+     * Format international, ex. "+212 6 12 34 56 78". À REMPLACER par le vrai numéro.
+     */
+    public static final String WORKSHOP_PHONE = "+212 600 000 000";
+
     private ApiConfig() {
     }
 }

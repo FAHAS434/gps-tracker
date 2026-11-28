@@ -7,6 +7,7 @@ Interface web réservée aux **administrateurs** :
   nouveau mot de passe) et suppression (`/users`)
 - **Véhicules** : liste avec nom du client, filtre par client, création, modification
   (dont changement de client et **limite de vitesse** pour les alertes) et suppression (`/vehicles`)
+- **Mon compte** : changer son mot de passe (mot de passe actuel exigé)
 - Toute suppression demande une **confirmation**. Supprimer un client supprime aussi ses véhicules.
 
 La session (token JWT) est gardée dans le navigateur jusqu'à son expiration (60 min par défaut).
@@ -49,7 +50,7 @@ npm test
 npm run build
 ```
 
-Résultat attendu : `30 passed`, puis le site prêt à déployer dans `dist/`.
+Résultat attendu : `35 passed`, puis le site prêt à déployer dans `dist/`.
 
 ## Structure
 

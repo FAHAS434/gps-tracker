@@ -111,6 +111,7 @@ Ces comptes sont uniquement pour le développement.
 Durée du token (`expires_in`, en secondes) : **admin 60 minutes** (`ACCESS_TOKEN_EXPIRE_MINUTES`),
 **client 30 jours** (`CLIENT_TOKEN_EXPIRE_DAYS`) pour ne pas redemander le mot de passe dans l'app mobile.
 | GET     | `/auth/me`    | Utilisateur connecté (header `Authorization: Bearer <token>`) |
+| POST    | `/auth/change-password` | `{"current_password", "new_password"}` → **204** ; mot de passe actuel faux → **400** |
 
 Tester dans Swagger (http://localhost:8000/docs) :
 1. `POST /auth/login` → *Try it out* → copier `access_token`
@@ -276,7 +277,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `134 passed`.
+Résultat attendu : `137 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

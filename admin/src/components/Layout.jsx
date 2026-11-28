@@ -10,6 +10,7 @@ export default function Layout() {
         <nav>
           <NavLink to="/clients">Clients</NavLink>
           <NavLink to="/vehicles">Véhicules</NavLink>
+          <NavLink to="/account">Mon compte</NavLink>
         </nav>
         <div className="topbar-user">
           <span>{user.name}</span>

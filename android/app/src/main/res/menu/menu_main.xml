@@ -14,6 +14,14 @@
         app:iconTint="@color/on_primary"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_workshop"
+        android:title="@string/workshop_title"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_account"
+        android:title="@string/account_title"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_logout"
         android:title="@string/logout_button"
         app:showAsAction="never" />

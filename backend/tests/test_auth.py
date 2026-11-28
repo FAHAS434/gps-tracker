@@ -72,3 +72,35 @@ def test_long_client_token_still_works_on_protected_routes(client, data):
     body, _ = _login(client, "alice@test.com")
     r = client.get("/vehicles", headers={"Authorization": f"Bearer {body['access_token']}"})
     assert r.status_code == 200
+
+
+# ---------- Changer son mot de passe ----------
+
+def test_change_password(client, data, alice_h):
+    r = client.post("/auth/change-password", headers=alice_h,
+                    json={"current_password": PASSWORD, "new_password": "NouveauMdp9"})
+    assert r.status_code == 204
+    assert client.post("/auth/login", json={"email": "alice@test.com", "password": PASSWORD}).status_code == 401
+    assert client.post("/auth/login", json={"email": "alice@test.com", "password": "NouveauMdp9"}).status_code == 200
+
+
+def test_change_password_errors(client, data, alice_h):
+    def change(current, new):
+        return client.post("/auth/change-password", headers=alice_h,
+                           json={"current_password": current, "new_password": new})
+    wrong = change("faux", "NouveauMdp9")
+    assert wrong.status_code == 400 and "actuel incorrect" in wrong.json()["detail"]
+    assert change(PASSWORD, PASSWORD).status_code == 400          # identique
+    assert change(PASSWORD, "court").status_code == 422           # < 8 caractères
+    assert change(PASSWORD, "é" * 40).status_code == 422          # > 72 octets
+    assert client.post("/auth/change-password",
+                       json={"current_password": PASSWORD, "new_password": "NouveauMdp9"}).status_code == 401
+    # rien n'a changé
+    assert client.post("/auth/login", json={"email": "alice@test.com", "password": PASSWORD}).status_code == 200
+
+
+def test_admin_changes_own_password(client, data, admin_h):
+    r = client.post("/auth/change-password", headers=admin_h,
+                    json={"current_password": PASSWORD, "new_password": "AdminNouveau1"})
+    assert r.status_code == 204
+    assert client.post("/auth/login", json={"email": "admin@test.com", "password": "AdminNouveau1"}).status_code == 200

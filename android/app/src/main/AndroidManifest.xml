@@ -38,6 +38,11 @@
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />
 
+        <activity
+            android:name=".ui.AccountActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+
         <!-- Enregistre la langue choisie dans l'app (Android 12 et moins ;
              à partir d'Android 13 c'est le système qui la garde) -->
         <service
