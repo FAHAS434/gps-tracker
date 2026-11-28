@@ -23,6 +23,7 @@ public final class ApiClient {
     private static volatile Retrofit retrofit;
     private static volatile AuthApi authApi;
     private static volatile VehicleApi vehicleApi;
+    private static volatile AdminApi adminApi;
 
     private ApiClient() {
     }
@@ -32,6 +33,7 @@ public final class ApiClient {
         retrofit = null;
         authApi = null;
         vehicleApi = null;
+        adminApi = null;
     }
 
     public static AuthApi auth(Context context) {
@@ -46,6 +48,14 @@ public final class ApiClient {
             vehicleApi = retrofit(context).create(VehicleApi.class);
         }
         return vehicleApi;
+    }
+
+    /** Routes de l'espace admin. */
+    public static AdminApi admin(Context context) {
+        if (adminApi == null) {
+            adminApi = retrofit(context).create(AdminApi.class);
+        }
+        return adminApi;
     }
 
     private static Retrofit retrofit(Context context) {
@@ -80,7 +90,7 @@ public final class ApiClient {
 
         if (demo) {
             // Mode démo : un faux serveur intégré répond, rien ne part sur le réseau
-            http.addInterceptor(new DemoInterceptor());
+            http.addInterceptor(new DemoInterceptor(DemoMode.isAdmin(appContext)));
         }
 
         if (BuildConfig.DEBUG) {

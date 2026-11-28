@@ -133,12 +133,19 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
-    /** Mode démo : 3 véhicules simulés, aucun serveur nécessaire. */
+    /** Mode démo sans serveur : choix "Client démo" ou "Admin démo". */
     private void startDemo() {
-        DemoMode.setEnabled(this, true);
-        ApiClient.reset();
-        tokenManager.saveToken("demo-token", 30L * 24 * 3600);
-        openMain();
+        String[] choices = {getString(R.string.demo_as_client), getString(R.string.demo_as_admin)};
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.demo_choose_title)
+                .setItems(choices, (d, which) -> {
+                    DemoMode.setEnabled(this, true, which == 1);
+                    ApiClient.reset();
+                    tokenManager.saveToken("demo-token", 30L * 24 * 3600);
+                    openMain();
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void openMain() {

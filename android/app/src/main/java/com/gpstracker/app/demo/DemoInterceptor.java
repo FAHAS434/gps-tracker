@@ -36,6 +36,17 @@ public class DemoInterceptor implements Interceptor {
         return backend;
     }
 
+    private final boolean admin;
+
+    /** admin = true : démo en tant qu'"Admin démo". */
+    public DemoInterceptor(boolean admin) {
+        this.admin = admin;
+    }
+
+    public DemoInterceptor() {
+        this(false);
+    }
+
     /** Remet la démo à zéro (à la sortie du mode démo). */
     public static synchronized void reset() {
         backend = null;
@@ -56,8 +67,12 @@ public class DemoInterceptor implements Interceptor {
             body = buffer.readUtf8();
         }
 
-        DemoBackend.Reply reply = backend().handle(request.method(), url.encodedPath(), query, body,
-                ZonedDateTime.now(TZ));
+        DemoBackend.Reply reply;
+        DemoBackend demo = backend();
+        synchronized (demo) {
+            demo.setAdmin(admin);
+            reply = demo.handle(request.method(), url.encodedPath(), query, body, ZonedDateTime.now(TZ));
+        }
         return new Response.Builder()
                 .request(request)
                 .protocol(Protocol.HTTP_1_1)

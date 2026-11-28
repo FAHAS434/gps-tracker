@@ -201,4 +201,79 @@
     <string name="vehicle_request_demo_title">تم تسجيل الطلب (تجريبي)</string>
     <string name="vehicle_request_demo">الوضع التجريبي: لا تُرسل أي رسالة إلى الورشة. هذه هي رسالة واتساب التي كانت ستُرسل:</string>
     <string name="vehicle_request_demo_open">فتح واتساب رغم ذلك</string>
+
+    <!-- Espace admin -->
+    <string name="admin_menu">فضاء المسؤول</string>
+    <string name="admin_only">مخصص للمسؤولين</string>
+    <string name="admin_title">فضاء المسؤول</string>
+    <string name="admin_clients">العملاء</string>
+    <string name="admin_clients_desc">إنشاء حسابات العملاء وتعديلها</string>
+    <string name="admin_vehicles">المركبات</string>
+    <string name="admin_vehicles_desc">إنشاء، تعديل، ربط بعميل، مسح رقم IMEI</string>
+    <string name="admin_requests">طلبات الإضافة</string>
+    <string name="admin_requests_desc">طلبات المركبات المرسلة من العملاء</string>
+    <string name="admin_fleet">خريطة الأسطول</string>
+    <string name="admin_fleet_desc">جميع المركبات: التحقق من أن الجهاز المركّب يرسل</string>
+    <plurals name="admin_requests_pending">
+        <item quantity="zero">لا توجد طلبات معلقة</item>
+        <item quantity="one">طلب واحد معلق</item>
+        <item quantity="two">طلبان معلقان</item>
+        <item quantity="few">%d طلبات معلقة</item>
+        <item quantity="many">%d طلبًا معلقًا</item>
+        <item quantity="other">%d طلب معلق</item>
+    </plurals>
+    <plurals name="admin_vehicle_count">
+        <item quantity="zero">لا توجد مركبات</item>
+        <item quantity="one">مركبة واحدة</item>
+        <item quantity="two">مركبتان</item>
+        <item quantity="few">%d مركبات</item>
+        <item quantity="many">%d مركبة</item>
+        <item quantity="other">%d مركبة</item>
+    </plurals>
+    <string name="admin_client_name">الاسم</string>
+    <string name="admin_client_phone">الهاتف (اختياري)</string>
+    <string name="admin_client_password">كلمة المرور (8 أحرف على الأقل)</string>
+    <string name="admin_client_password_optional">كلمة مرور جديدة (اختياري)</string>
+    <string name="admin_client_new">عميل جديد</string>
+    <string name="admin_client_edit">تعديل العميل</string>
+    <string name="admin_client_phone_invalid">رقم هاتف غير صالح (مثال: +212 6 12 34 56 78)</string>
+    <string name="admin_saved">تم الحفظ</string>
+    <string name="admin_no_clients">لا يوجد عملاء.</string>
+    <string name="admin_vehicle_new">مركبة جديدة</string>
+    <string name="admin_vehicle_edit">تعديل المركبة</string>
+    <string name="admin_vehicle_detail">العميل: %1$s · الحد: %2$s</string>
+    <string name="admin_vehicle_brand">العلامة (مثال: داسيا)</string>
+    <string name="admin_vehicle_model">الطراز (مثال: لوغان)</string>
+    <string name="admin_vehicle_plate">رقم التسجيل</string>
+    <string name="admin_vehicle_imei">رقم IMEI للجهاز</string>
+    <string name="admin_vehicle_limit">حد السرعة بالكم/س (اختياري)</string>
+    <string name="admin_vehicle_client">العميل المالك</string>
+    <string name="admin_choose_client">اختر العميل</string>
+    <string name="admin_imei_invalid">IMEI غير صالح: أحرف وأرقام فقط (20 كحد أقصى)</string>
+    <string name="admin_limit_invalid">الحد بين 10 و250 كم/س (أو فارغ)</string>
+    <string name="admin_scan_button">مسح IMEI (رمز شريطي / QR)</string>
+    <string name="admin_scan_prompt">وجّه الكاميرا نحو الرمز الشريطي أو رمز QR على ملصق الجهاز</string>
+    <string name="admin_scan_ok">تمت قراءة IMEI: %1$s</string>
+    <string name="admin_scan_no_imei">لم يتم العثور على IMEI في الرمز المقروء: %1$s</string>
+    <string name="admin_scan_check_digit">رقم التحقق غير صحيح: تحقق من IMEI على الملصق</string>
+    <string name="admin_request_detail">الطلب رقم %1$d · %2$s · %3$s</string>
+    <string name="admin_status_pending">قيد الانتظار</string>
+    <string name="admin_status_done">تمت معالجته</string>
+    <string name="admin_create_vehicle">إنشاء المركبة</string>
+    <string name="admin_mark_done">تحديد كمعالج</string>
+    <string name="admin_no_requests">لا توجد طلبات.</string>
+    <string name="admin_request_done">تم تحديد الطلب رقم %1$d كمعالج</string>
+    <string name="admin_show_done">عرض الطلبات المعالجة أيضًا</string>
+    <string name="admin_refresh">تحديث</string>
+    <string name="admin_fleet_summary">🟢 متصل: %1$d · 🟠 صامت: %2$d · 🔴 بدون موقع: %3$d</string>
+    <string name="admin_fleet_online">متصل · %1$s</string>
+    <string name="admin_fleet_stale">صامت · آخر موقع %1$s</string>
+    <string name="admin_fleet_never">مركّب لكنه لم يرسل أي موقع بعد</string>
+    <string name="admin_fleet_unknown">IMEI غير معروف في Traccar: تحقق من الإدخال</string>
+    <string name="admin_fleet_error">مصدر GPS غير متاح</string>
+
+    <!-- Démo : choix du compte -->
+    <string name="demo_choose_title">تجربة بدون خادم</string>
+    <string name="demo_as_client">عميل تجريبي (3 مركبات)</string>
+    <string name="demo_as_admin">مسؤول تجريبي (فضاء المسؤول)</string>
 </resources>

@@ -39,17 +39,39 @@ public class DemoBackend {
 
     static final class DemoVehicle {
         final int id;
-        final String name;
-        final String plate;
-        final String imei;
-        final Integer speedLimit;
+        String name;
+        String brand;
+        String model;
+        String plate;
+        String imei;
+        int userId;
+        Integer speedLimit;
 
-        DemoVehicle(int id, String name, String plate, String imei, Integer speedLimit) {
+        DemoVehicle(int id, String brand, String model, String plate, String imei, int userId, Integer speedLimit) {
             this.id = id;
-            this.name = name;
+            this.brand = brand;
+            this.model = model;
+            this.name = brand + " " + model;
             this.plate = plate;
             this.imei = imei;
+            this.userId = userId;
             this.speedLimit = speedLimit;
+        }
+    }
+
+    static final class DemoUser {
+        final int id;
+        String name;
+        String email;
+        String phone;
+        final String role;
+
+        DemoUser(int id, String name, String email, String phone, String role) {
+            this.id = id;
+            this.name = name;
+            this.email = email;
+            this.phone = phone;
+            this.role = role;
         }
     }
 
@@ -74,12 +96,14 @@ public class DemoBackend {
         }
     }
 
-    public static final int USER_ID = 1;
-    // Arrays.asList et non List.of : List.of n'existe qu'à partir d'Android 11 (API 30)
-    static final List<DemoVehicle> VEHICLES = Arrays.asList(
-            new DemoVehicle(1, "Dacia Logan", "12345-A-1", "DEMO000000000001", 50),
-            new DemoVehicle(2, "Renault Kangoo", "23456-B-1", "DEMO000000000002", 80),
-            new DemoVehicle(3, "Peugeot 208", "34567-D-6", "DEMO000000000003", null));
+    public static final int CLIENT_ID = 1;   // "Client démo"
+    public static final int ADMIN_ID = 2;    // "Admin démo"
+    /** Boîtier "installé mais qui n'émet pas" : pour tester la carte de la flotte. */
+    static final String SILENT_IMEI = "DEMO000000000004";
+
+    private final List<DemoVehicle> vehicles = new ArrayList<>();
+    private final List<DemoUser> users = new ArrayList<>();
+    private boolean admin;
 
     private static final List<String> ALERT_TYPES =
             Arrays.asList("ignition_on", "overspeed", "power_cut", "geofence_enter", "geofence_exit");
@@ -95,9 +119,50 @@ public class DemoBackend {
     private int nextCommandId = 1;
 
     public DemoBackend(ZonedDateTime now) {
+        users.add(new DemoUser(CLIENT_ID, "Client démo", "demo@gps-tracker.ma", "+212 600 000 001", "client"));
+        users.add(new DemoUser(ADMIN_ID, "Admin démo", "admin.demo@gps-tracker.ma", null, "admin"));
+        users.add(new DemoUser(3, "Société Atlas", "atlas@exemple.ma", "+212 522 00 00 00", "client"));
+        vehicles.add(new DemoVehicle(1, "Dacia", "Logan", "12345-A-1", "DEMO000000000001", CLIENT_ID, 50));
+        vehicles.add(new DemoVehicle(2, "Renault", "Kangoo", "23456-B-1", "DEMO000000000002", CLIENT_ID, 80));
+        vehicles.add(new DemoVehicle(3, "Peugeot", "208", "34567-D-6", "DEMO000000000003", CLIENT_ID, null));
+        vehicles.add(new DemoVehicle(4, "Fiat", "Doblo", "45678-H-6", SILENT_IMEI, 3, null));
         // Zone de démonstration : le "domicile" de la Dacia (alertes de sortie le matin, d'entrée le soir)
-        double[] home = DemoSimulation.home(VEHICLES.get(0).imei);
+        double[] home = DemoSimulation.home(vehicles.get(0).imei);
         zones.add(new DemoZone(nextZoneId++, 1, "Maison", home[0], home[1], 300, now.minusDays(2)));
+    }
+
+    // ------------------------------------------------------------------ rôle
+
+    /** Mode démo "Admin démo" (true) ou "Client démo" (false). */
+    public synchronized void setAdmin(boolean admin) {
+        this.admin = admin;
+    }
+
+    private int currentUserId() {
+        return admin ? ADMIN_ID : CLIENT_ID;
+    }
+
+    private boolean visible(DemoVehicle v) {
+        return admin || v.userId == currentUserId();
+    }
+
+    private List<DemoVehicle> visibleVehicles() {
+        List<DemoVehicle> list = new ArrayList<>();
+        for (DemoVehicle v : vehicles) {
+            if (visible(v)) {
+                list.add(v);
+            }
+        }
+        return list;
+    }
+
+    private DemoUser user(int id) {
+        for (DemoUser u : users) {
+            if (u.id == id) {
+                return u;
+            }
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ routage
@@ -113,14 +178,27 @@ public class DemoBackend {
                 return ok(map("version_code", 0, "version_name", "", "download_url", "", "release_notes", ""));
             }
             if (is(method, "GET", p, "auth", "me")) {
-                return ok(map("id", USER_ID, "name", "Client démo", "email", "demo@gps-tracker.ma", "role", "client"));
+                return ok(userJson(user(currentUserId())));
+            }
+            // ---- espace admin
+            // Uniquement : /users..., /fleet/..., POST /vehicles, PATCH /vehicles/{id},
+            // POST /vehicle-requests/{id}/done (les zones, le moteur... restent des routes client)
+            boolean adminPath = p[0].equals("users") || p[0].equals("fleet")
+                    || (p[0].equals("vehicles") && method.equals("POST") && p.length == 1)
+                    || (p[0].equals("vehicles") && method.equals("PATCH") && p.length == 2)
+                    || (p[0].equals("vehicle-requests") && p.length == 3);
+            if (adminPath) {
+                Reply adminReply = adminRoute(method, p, query, body, now);
+                if (adminReply != null) {
+                    return adminReply;
+                }
             }
             if (is(method, "POST", p, "auth", "change-password")) {
                 return error(409, "Indisponible en mode démo");
             }
             if (is(method, "GET", p, "vehicles")) {
                 List<Object> list = new ArrayList<>();
-                for (DemoVehicle v : VEHICLES) {
+                for (DemoVehicle v : visibleVehicles()) {
                     list.add(vehicleJson(v));
                 }
                 return ok(list);
@@ -129,8 +207,14 @@ public class DemoBackend {
                 return createVehicleRequest(body, now);
             }
             if (is(method, "GET", p, "vehicle-requests")) {
-                List<Object> list = new ArrayList<>(vehicleRequests);
-                Collections.reverse(list); // plus récentes d'abord
+                String status = query.get("status");
+                List<Object> list = new ArrayList<>();
+                for (Map<String, Object> r : vehicleRequests) {
+                    boolean mine = admin || r.get("user_id").equals(currentUserId());
+                    if (mine && (status == null || status.equals(r.get("status")))) {
+                        list.add(0, r); // plus récentes d'abord
+                    }
+                }
                 return ok(list);
             }
             if (is(method, "GET", p, "alerts")) {
@@ -148,6 +232,9 @@ public class DemoBackend {
                     return error(404, "Véhicule introuvable");
                 }
                 String action = p.length >= 3 ? p[2] : "";
+                if (SILENT_IMEI.equals(v.imei) && (action.equals("position") || action.equals("history"))) {
+                    return error(404, "Aucune position reçue de ce traceur pour l'instant");
+                }
                 switch (method + " " + action) {
                     case "GET ":
                         return ok(vehicleJson(v));
@@ -193,9 +280,10 @@ public class DemoBackend {
 
     // ------------------------------------------------------------------ véhicules & positions
 
-    static DemoVehicle vehicle(int id) {
-        for (DemoVehicle v : VEHICLES) {
-            if (v.id == id) {
+    /** Véhicule visible par l'utilisateur courant (sinon null = 404). */
+    DemoVehicle vehicle(int id) {
+        for (DemoVehicle v : vehicles) {
+            if (v.id == id && visible(v)) {
                 return v;
             }
         }
@@ -203,8 +291,8 @@ public class DemoBackend {
     }
 
     private Map<String, Object> vehicleJson(DemoVehicle v) {
-        return map("id", v.id, "name", v.name, "plate", v.plate, "imei", v.imei, "user_id", USER_ID,
-                "speed_limit_kmh", v.speedLimit);
+        return map("id", v.id, "name", v.name, "brand", v.brand, "model", v.model, "plate", v.plate,
+                "imei", v.imei, "user_id", v.userId, "speed_limit_kmh", v.speedLimit);
     }
 
     private Map<String, Object> positionJson(DemoVehicle v, DemoSimulation.Point pt, boolean withVehicle) {
@@ -286,7 +374,10 @@ public class DemoBackend {
     /** Alertes d'hier et d'aujourd'hui, recalculées à partir des points simulés. */
     List<Map<String, Object>> computeAlerts(ZonedDateTime now) {
         List<Map<String, Object>> alerts = new ArrayList<>();
-        for (DemoVehicle v : VEHICLES) {
+        for (DemoVehicle v : visibleVehicles()) {
+            if (SILENT_IMEI.equals(v.imei)) {
+                continue; // boîtier qui n'émet pas : aucune alerte
+            }
             List<DemoSimulation.Point> points = new ArrayList<>(
                     DemoSimulation.day(v.imei, now.toLocalDate().minusDays(1), now.getZone()));
             points.addAll(DemoSimulation.history(v.imei, now.toLocalDate(), now));
@@ -422,12 +513,14 @@ public class DemoBackend {
                 || brand.length() > 50 || model.length() > 50 || plate.length() > 20) {
             return error(422, "Demande invalide");
         }
-        long pending = vehicleRequests.stream().filter(r -> "pending".equals(r.get("status"))).count();
+        long pending = vehicleRequests.stream().filter(r -> "pending".equals(r.get("status"))
+                && r.get("user_id").equals(currentUserId())).count();
         if (pending >= 5) {
             return error(409, "Vous avez déjà 5 demandes en attente : l'atelier va les traiter");
         }
-        Map<String, Object> req = map("id", vehicleRequests.size() + 1, "user_id", USER_ID,
-                "user_name", "Client démo", "user_email", "demo@gps-tracker.ma", "brand", brand, "model", model,
+        DemoUser me = user(currentUserId());
+        Map<String, Object> req = map("id", vehicleRequests.size() + 1, "user_id", me.id,
+                "user_name", me.name, "user_email", me.email, "brand", brand, "model", model,
                 "plate", plate, "status", "pending", "created_at", ISO.format(now), "handled_at", null);
         vehicleRequests.add(req);
         return reply(201, req);
@@ -435,6 +528,166 @@ public class DemoBackend {
 
     private static String text(JsonObject o, String key) {
         return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsString().trim() : "";
+    }
+
+    // ------------------------------------------------------------------ espace admin
+
+    private Map<String, Object> userJson(DemoUser u) {
+        return map("id", u.id, "name", u.name, "email", u.email, "role", u.role, "phone", u.phone);
+    }
+
+    /** Routes admin. null = pas une route admin (on continue le routage normal). */
+    private Reply adminRoute(String method, String[] p, Map<String, String> query, String body, ZonedDateTime now) {
+        if (is(method, "GET", p, "fleet", "positions")) {
+            return fleet(now); // client : ses véhicules ; admin : tous (comme le vrai serveur)
+        }
+        if (!admin) {
+            return error(403, "Action réservée aux administrateurs");
+        }
+        if (is(method, "GET", p, "users")) {
+            List<Object> list = new ArrayList<>();
+            for (DemoUser u : users) {
+                if (query.get("role") == null || query.get("role").equals(u.role)) {
+                    list.add(userJson(u));
+                }
+            }
+            return ok(list);
+        }
+        if (is(method, "POST", p, "users")) {
+            return saveUser(null, body);
+        }
+        if (method.equals("PATCH") && p.length == 2 && p[0].equals("users")) {
+            DemoUser u = user(Integer.parseInt(p[1]));
+            return u == null ? error(404, "Utilisateur introuvable") : saveUser(u, body);
+        }
+        if (is(method, "POST", p, "vehicles")) {
+            return saveVehicle(null, body);
+        }
+        if (method.equals("PATCH") && p.length == 2 && p[0].equals("vehicles")) {
+            DemoVehicle v = vehicle(Integer.parseInt(p[1]));
+            return v == null ? error(404, "Véhicule introuvable") : saveVehicle(v, body);
+        }
+        if (method.equals("POST") && p.length == 3 && p[0].equals("vehicle-requests") && p[2].equals("done")) {
+            int id = Integer.parseInt(p[1]);
+            for (Map<String, Object> r : vehicleRequests) {
+                if (r.get("id").equals(id)) {
+                    r.put("status", "done");
+                    r.put("handled_at", ISO.format(now));
+                    return ok(r);
+                }
+            }
+            return error(404, "Demande introuvable");
+        }
+        return null;
+    }
+
+    private Reply fleet(ZonedDateTime now) {
+        List<Object> list = new ArrayList<>();
+        {
+            for (DemoVehicle v : visibleVehicles()) {
+                Map<String, Object> item = map("vehicle_id", v.id, "name", v.name, "plate", v.plate, "imei", v.imei,
+                        "user_id", v.userId, "owner_name", user(v.userId).name);
+                if (SILENT_IMEI.equals(v.imei)) {
+                    item.put("status", "no_position");
+                    item.put("detail", "Aucune position reçue de ce traceur pour l'instant");
+                } else {
+                    DemoSimulation.Point pt = DemoSimulation.latest(v.imei, now);
+                    item.put("status", "online");
+                    item.put("latitude", pt.latitude);
+                    item.put("longitude", pt.longitude);
+                    item.put("speed_kmh", pt.speedKmh);
+                    item.put("moving", pt.moving);
+                    item.put("timestamp", ISO.format(pt.time));
+                    item.put("minutes_ago", 0);
+                }
+                list.add(item);
+            }
+            return ok(list);
+        }
+    }
+
+    private Reply saveUser(DemoUser existing, String body) {
+        JsonObject o = parse(body);
+        if (o == null) {
+            return error(422, "Corps de requête invalide");
+        }
+        String name = o.has("name") ? text(o, "name") : existing.name;
+        String email = (o.has("email") ? text(o, "email") : existing.email).toLowerCase(java.util.Locale.ROOT);
+        String phone = o.has("phone") ? text(o, "phone") : existing == null ? "" : existing.phone;
+        String password = text(o, "password");
+        if (name.isEmpty() || !email.matches("^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$")) {
+            return error(422, "Nom ou email invalide");
+        }
+        if (phone != null && !phone.isEmpty() && !phone.matches("^\\+?[0-9][0-9 .-]{5,19}$")) {
+            return error(422, "Téléphone invalide");
+        }
+        if ((existing == null || !password.isEmpty()) && password.length() < 8) {
+            return error(422, "Mot de passe : 8 caractères minimum");
+        }
+        for (DemoUser u : users) {
+            if (u != existing && u.email.equals(email)) {
+                return error(409, "Cet email est déjà utilisé");
+            }
+        }
+        DemoUser u = existing;
+        if (u == null) {
+            u = new DemoUser(users.size() + 1, name, email, null, "client");
+            users.add(u);
+        }
+        u.name = name;
+        u.email = email;
+        u.phone = phone == null || phone.isEmpty() ? null : phone;
+        return reply(existing == null ? 201 : 200, userJson(u));
+    }
+
+    private Reply saveVehicle(DemoVehicle existing, String body) {
+        JsonObject o = parse(body);
+        if (o == null) {
+            return error(422, "Corps de requête invalide");
+        }
+        String plate = o.has("plate") ? text(o, "plate") : existing.plate;
+        String imei = o.has("imei") ? text(o, "imei") : existing.imei;
+        int userId = o.has("user_id") ? o.get("user_id").getAsInt() : existing.userId;
+        String name = o.has("name") ? text(o, "name") : existing.name;
+        if (name.isEmpty() || plate.isEmpty() || !imei.matches("^[A-Za-z0-9]{1,20}$")) {
+            return error(422, "Véhicule invalide");
+        }
+        DemoUser owner = user(userId);
+        if (owner == null || !"client".equals(owner.role)) {
+            return error(422, "Client introuvable");
+        }
+        for (DemoVehicle v : vehicles) {
+            if (v != existing && (v.plate.equalsIgnoreCase(plate) || v.imei.equals(imei))) {
+                return error(409, "Plaque ou IMEI déjà utilisé par un autre véhicule");
+            }
+        }
+        DemoVehicle v = existing;
+        if (v == null) {
+            v = new DemoVehicle(vehicles.size() + 1, "", "", plate, imei, userId, null);
+            vehicles.add(v);
+        }
+        v.name = name;
+        v.plate = plate;
+        v.imei = imei;
+        v.userId = userId;
+        if (o.has("brand")) {
+            v.brand = text(o, "brand");
+        }
+        if (o.has("model")) {
+            v.model = text(o, "model");
+        }
+        if (o.has("speed_limit_kmh")) {
+            v.speedLimit = o.get("speed_limit_kmh").isJsonNull() ? null : o.get("speed_limit_kmh").getAsInt();
+        }
+        return reply(existing == null ? 201 : 200, vehicleJson(v));
+    }
+
+    private static JsonObject parse(String body) {
+        try {
+            return JsonParser.parseString(body == null || body.isEmpty() ? "{}" : body).getAsJsonObject();
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     // ------------------------------------------------------------------ rapports de kilométrage

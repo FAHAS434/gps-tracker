@@ -5,4 +5,6 @@
     <color name="background">#F5F7FA</color>
     <color name="text_secondary">#5F6B7A</color>
     <color name="error">#C62828</color>
+    <!-- Espace admin : barre de titre plus sombre pour bien le distinguer -->
+    <color name="admin_primary">#263238</color>
 </resources>

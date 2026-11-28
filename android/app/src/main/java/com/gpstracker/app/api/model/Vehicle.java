@@ -11,4 +11,12 @@ public class Vehicle {
 
     @SerializedName("user_id")
     public int userId;
+
+    /** Marque / modèle (facultatifs). */
+    public String brand;
+    public String model;
+
+    /** Limite de vitesse pour l'alerte de survitesse (null = pas d'alerte). */
+    @SerializedName("speed_limit_kmh")
+    public Integer speedLimitKmh;
 }

@@ -29,6 +29,7 @@ def create_user(data: UserCreate, db: Session = Depends(get_db)) -> User:
         email=data.email,
         password_hash=hash_password(data.password),
         role=data.role,
+        phone=data.phone,
     )
     db.add(user)
     try:
@@ -52,7 +53,7 @@ def update_user(user_id: int, data: UserUpdate, db: Session = Depends(get_db)) -
     user = _get_user(user_id, db)
     changes = data.model_dump(exclude_unset=True)
     for field, value in changes.items():
-        if value is None:
+        if value is None and field != "phone":  # le téléphone peut être effacé
             raise HTTPException(status_code=422, detail=f"Le champ '{field}' ne peut pas être vide")
 
     if "password" in changes:

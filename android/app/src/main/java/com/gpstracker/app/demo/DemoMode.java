@@ -7,6 +7,7 @@ public final class DemoMode {
 
     private static final String PREFS = "demo";
     private static final String KEY_ENABLED = "enabled";
+    private static final String KEY_ADMIN = "admin";
 
     private DemoMode() {
     }
@@ -16,9 +17,19 @@ public final class DemoMode {
                 .getBoolean(KEY_ENABLED, false);
     }
 
+    /** Démo en tant qu'"Admin démo" (sinon "Client démo"). */
+    public static boolean isAdmin(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_ADMIN, false);
+    }
+
     public static void setEnabled(Context context, boolean enabled) {
+        setEnabled(context, enabled, false);
+    }
+
+    public static void setEnabled(Context context, boolean enabled, boolean admin) {
         context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().putBoolean(KEY_ENABLED, enabled).apply();
+                .edit().putBoolean(KEY_ENABLED, enabled).putBoolean(KEY_ADMIN, enabled && admin).apply();
         if (!enabled) {
             DemoInterceptor.reset();
         }

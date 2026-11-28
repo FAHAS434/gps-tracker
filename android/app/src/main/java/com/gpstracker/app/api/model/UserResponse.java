@@ -7,4 +7,6 @@ public class UserResponse {
     public String email;
     /** "admin" ou "client". */
     public String role;
+    /** Téléphone (facultatif). */
+    public String phone;
 }

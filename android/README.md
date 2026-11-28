@@ -2,10 +2,20 @@
 
 - minSdk 26 (Android 8.0), targetSdk 35
 - Langues : **français** (par défaut) et **arabe** (mise en page de droite à gauche)
+- **Espace admin** (menu ⋮ → Espace admin, **visible uniquement pour un compte admin** ;
+  chaque écran revérifie le rôle auprès du serveur, qui refuse de toute façon un client) :
+  - **Clients** : liste, créer, modifier (nom, téléphone, email, mot de passe)
+  - **Véhicules** : créer, modifier, lier à un client (marque, modèle, immatriculation, IMEI,
+    limite de vitesse) ; **scanner l'IMEI** (code-barres / QR de l'étiquette, bibliothèque ZXing,
+    sans Google Play Services) ou saisie manuelle ; chiffre de contrôle de l'IMEI vérifié
+  - **Demandes d'ajout** : « Créer le véhicule » (formulaire pré-rempli, demande marquée traitée
+    automatiquement) et « Marquer comme traitée »
+  - **Carte de la flotte** : tous les véhicules, 🟢 en ligne / 🟠 silencieux / 🔴 jamais émis
 - **Mise à jour** : au démarrage, l'app interroge `GET /app/version` et propose de
   télécharger une version plus récente (Télécharger / Plus tard / Ignorer cette version)
 - **Mode démo** (bouton « Essayer la démo » sur l'écran de connexion) : **sans serveur**,
-  3 véhicules simulés autour de Casablanca (carte, historique, alertes, zones, moteur).
+  au choix **Client démo** ou **Admin démo** (espace admin complet : 2 clients, 4 véhicules dont un
+  boîtier qui n'émet pas) ; véhicules simulés autour de Casablanca (carte, historique, alertes, zones, moteur).
   Bandeau orange « MODE DÉMO ». Menu ⋮ › Se déconnecter pour quitter. Le fond de carte
   (OpenStreetMap) demande quand même Internet.
 - **Connexion** → `POST /auth/login` → token JWT gardé **chiffré** sur le téléphone

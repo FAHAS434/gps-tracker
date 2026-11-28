@@ -43,6 +43,28 @@
             android:exported="false"
             android:parentActivityName=".ui.MapActivity" />
 
+        <!-- Espace admin : non exporté, et chaque écran revérifie le rôle auprès du serveur -->
+        <activity
+            android:name=".ui.admin.AdminActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+        <activity
+            android:name=".ui.admin.AdminClientsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.AdminVehiclesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.VehicleFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.admin.AdminRequestsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.FleetMapActivity"
+            android:exported="false" />
+
         <activity
             android:name=".ui.AccountActivity"
             android:exported="false"

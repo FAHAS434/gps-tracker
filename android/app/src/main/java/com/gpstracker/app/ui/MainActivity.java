@@ -19,6 +19,7 @@ import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.auth.TokenManager;
 import com.gpstracker.app.demo.DemoBanner;
 import com.gpstracker.app.demo.DemoMode;
+import com.gpstracker.app.ui.admin.AdminActivity;
 import com.gpstracker.app.config.ServerConfig;
 
 import java.util.List;
@@ -61,6 +62,10 @@ public class MainActivity extends AppCompatActivity {
         toolbar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.action_alerts) {
                 startActivity(new Intent(this, AlertsActivity.class));
+                return true;
+            }
+            if (item.getItemId() == R.id.action_admin) {
+                startActivity(new Intent(this, AdminActivity.class));
                 return true;
             }
             if (item.getItemId() == R.id.action_workshop) {
@@ -118,6 +123,9 @@ public class MainActivity extends AppCompatActivity {
                             ? getString(R.string.role_admin)
                             : getString(R.string.role_client);
                     roleText.setText(getString(R.string.role_label, role));
+                    // Espace admin : affiché seulement pour un admin (le serveur vérifie aussi)
+                    MaterialToolbar bar = findViewById(R.id.toolbar);
+                    bar.getMenu().findItem(R.id.action_admin).setVisible("admin".equals(user.role));
                 } else if (response.code() == 401) {
                     // Token refusé par le serveur (expiré, clé changée...) : retour à la connexion
                     logout();

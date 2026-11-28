@@ -186,4 +186,71 @@
     <string name="vehicle_request_demo_title">Demande enregistrée (démo)</string>
     <string name="vehicle_request_demo">Mode démo : aucun message n\'est envoyé à l\'atelier. Voici le message WhatsApp qui serait envoyé :</string>
     <string name="vehicle_request_demo_open">Ouvrir WhatsApp quand même</string>
+
+    <!-- Espace admin -->
+    <string name="admin_menu">Espace admin</string>
+    <string name="admin_only">Réservé aux administrateurs</string>
+    <string name="admin_title">Espace admin</string>
+    <string name="admin_clients">Clients</string>
+    <string name="admin_clients_desc">Créer et modifier les comptes clients</string>
+    <string name="admin_vehicles">Véhicules</string>
+    <string name="admin_vehicles_desc">Créer, modifier, lier à un client, scanner l\'IMEI</string>
+    <string name="admin_requests">Demandes d\'ajout</string>
+    <string name="admin_requests_desc">Demandes de véhicules envoyées par les clients</string>
+    <string name="admin_fleet">Carte de la flotte</string>
+    <string name="admin_fleet_desc">Tous les véhicules : vérifier qu\'un boîtier installé émet</string>
+    <plurals name="admin_requests_pending">
+        <item quantity="one">%d demande en attente</item>
+        <item quantity="other">%d demandes en attente</item>
+    </plurals>
+    <plurals name="admin_vehicle_count">
+        <item quantity="one">%d véhicule</item>
+        <item quantity="other">%d véhicules</item>
+    </plurals>
+    <string name="admin_client_name">Nom</string>
+    <string name="admin_client_phone">Téléphone (facultatif)</string>
+    <string name="admin_client_password">Mot de passe (8 caractères min.)</string>
+    <string name="admin_client_password_optional">Nouveau mot de passe (facultatif)</string>
+    <string name="admin_client_new">Nouveau client</string>
+    <string name="admin_client_edit">Modifier le client</string>
+    <string name="admin_client_phone_invalid">Téléphone invalide (ex. +212 6 12 34 56 78)</string>
+    <string name="admin_saved">Enregistré</string>
+    <string name="admin_no_clients">Aucun client.</string>
+    <string name="admin_vehicle_new">Nouveau véhicule</string>
+    <string name="admin_vehicle_edit">Modifier le véhicule</string>
+    <string name="admin_vehicle_detail">Client : %1$s · Limite : %2$s</string>
+    <string name="admin_vehicle_brand">Marque (ex. Dacia)</string>
+    <string name="admin_vehicle_model">Modèle (ex. Logan)</string>
+    <string name="admin_vehicle_plate">Immatriculation</string>
+    <string name="admin_vehicle_imei">IMEI du boîtier</string>
+    <string name="admin_vehicle_limit">Limite de vitesse en km/h (facultatif)</string>
+    <string name="admin_vehicle_client">Client propriétaire</string>
+    <string name="admin_choose_client">Choisissez le client</string>
+    <string name="admin_imei_invalid">IMEI invalide : lettres et chiffres uniquement (20 max.)</string>
+    <string name="admin_limit_invalid">Limite entre 10 et 250 km/h (ou vide)</string>
+    <string name="admin_scan_button">Scanner l\'IMEI (code-barres / QR)</string>
+    <string name="admin_scan_prompt">Visez le code-barres ou le QR code de l\'étiquette du boîtier</string>
+    <string name="admin_scan_ok">IMEI lu : %1$s</string>
+    <string name="admin_scan_no_imei">Aucun IMEI trouvé dans le code lu : %1$s</string>
+    <string name="admin_scan_check_digit">Chiffre de contrôle incorrect : vérifiez l\'IMEI sur l\'étiquette</string>
+    <string name="admin_request_detail">Demande n° %1$d · %2$s · %3$s</string>
+    <string name="admin_status_pending">En attente</string>
+    <string name="admin_status_done">Traitée</string>
+    <string name="admin_create_vehicle">Créer le véhicule</string>
+    <string name="admin_mark_done">Marquer comme traitée</string>
+    <string name="admin_no_requests">Aucune demande.</string>
+    <string name="admin_request_done">Demande n° %1$d marquée comme traitée</string>
+    <string name="admin_show_done">Afficher aussi les demandes traitées</string>
+    <string name="admin_refresh">Actualiser</string>
+    <string name="admin_fleet_summary">🟢 En ligne : %1$d · 🟠 Silencieux : %2$d · 🔴 Sans position : %3$d</string>
+    <string name="admin_fleet_online">En ligne · %1$s</string>
+    <string name="admin_fleet_stale">Silencieux · dernière position %1$s</string>
+    <string name="admin_fleet_never">Installé mais n\'a encore jamais émis</string>
+    <string name="admin_fleet_unknown">IMEI inconnu dans Traccar : vérifier la saisie</string>
+    <string name="admin_fleet_error">Source GPS injoignable</string>
+
+    <!-- Démo : choix du compte -->
+    <string name="demo_choose_title">Démo sans serveur</string>
+    <string name="demo_as_client">Client démo (3 véhicules)</string>
+    <string name="demo_as_admin">Admin démo (espace admin)</string>
 </resources>

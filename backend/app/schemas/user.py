@@ -5,6 +5,9 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, 
 from app.models.user import UserRole
 from app.security import BCRYPT_MAX_BYTES
 
+# Téléphone : chiffres, espaces, points, tirets, "+" au début (ex. +212 6 12 34 56 78)
+Phone = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^\+?[0-9][0-9 .-]{5,19}$")]
+
 
 class UserOut(BaseModel):
     """Utilisateur renvoyé par l'API (jamais le password_hash)."""
@@ -15,6 +18,7 @@ class UserOut(BaseModel):
     name: str
     email: str
     role: UserRole
+    phone: str | None = None
 
 
 class UserCreate(BaseModel):
@@ -24,6 +28,7 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8)
     role: UserRole = UserRole.client
+    phone: Phone | None = None
 
     @field_validator("email")
     @classmethod
@@ -46,6 +51,7 @@ class UserUpdate(BaseModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)] | None = None
     email: EmailStr | None = None
     password: str | None = Field(default=None, min_length=8)
+    phone: Phone | None = None  # null = effacer le téléphone
 
     @field_validator("email")
     @classmethod

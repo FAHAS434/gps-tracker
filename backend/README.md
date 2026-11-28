@@ -291,6 +291,15 @@ l'atelier installe le traceur puis crée le véhicule depuis le back-office.
 | GET | `/vehicle-requests` | connecté | client : ses demandes ; admin : toutes. Filtre `?status=pending` / `done` |
 | POST | `/vehicle-requests/{id}/done` | admin | marque la demande comme traitée |
 
+## Carte de la flotte
+
+`GET /fleet/positions` : dernière position de **tous** les véhicules (admin) ou des siens (client),
+avec un `status` par véhicule : `online` (< 10 min), `stale` (silencieux), `no_position`
+(boîtier installé, jamais émis), `unknown_device` (IMEI inconnu dans Traccar), `error`.
+Sert à vérifier qu'un boîtier qui vient d'être installé émet bien.
+
+Champs ajoutés : `phone` (clients, facultatif) ; `brand` / `model` (véhicules, facultatifs).
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -308,7 +317,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `160 passed`.
+Résultat attendu : `169 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base

@@ -175,6 +175,89 @@ public class DemoBackendTest {
         assertEquals(3, json(call(b, "GET", "/vehicles", NIGHT)).getAsJsonArray().size());
     }
 
+    // ---------- Compte "Admin démo" ----------
+
+    private static DemoBackend.Reply send(DemoBackend b, String method, String path, String body) {
+        return b.handle(method, path, NO_QUERY, body, NIGHT);
+    }
+
+    @Test
+    public void adminDemoManagesClientsAndVehicles() {
+        DemoBackend b = new DemoBackend(NIGHT);
+        b.setAdmin(true);
+        assertEquals("admin", json(call(b, "GET", "/auth/me", NIGHT)).getAsJsonObject().get("role").getAsString());
+        assertEquals(4, json(call(b, "GET", "/vehicles", NIGHT)).getAsJsonArray().size());   // tous les véhicules
+        assertEquals(2, json(b.handle("GET", "/users", Map.of("role", "client"), "", NIGHT)).getAsJsonArray().size());
+
+        DemoBackend.Reply created = send(b, "POST", "/users",
+                "{\"name\":\"Karim\",\"email\":\"Karim@Test.ma\",\"phone\":\"0612345678\",\"password\":\"Secret123\",\"role\":\"client\"}");
+        assertEquals(201, created.code);
+        int karim = json(created).getAsJsonObject().get("id").getAsInt();
+        assertEquals("karim@test.ma", json(created).getAsJsonObject().get("email").getAsString());
+        assertEquals(409, send(b, "POST", "/users",
+                "{\"name\":\"X\",\"email\":\"karim@test.ma\",\"password\":\"Secret123\"}").code);
+        assertEquals(422, send(b, "POST", "/users", "{\"name\":\"X\",\"email\":\"x@test.ma\",\"password\":\"court\"}").code);
+        JsonObject edited = json(send(b, "PATCH", "/users/" + karim, "{\"name\":\"Karim B.\",\"phone\":\"+212 6 68 47 66 89\"}")).getAsJsonObject();
+        assertEquals("Karim B.", edited.get("name").getAsString());
+
+        String vehicle = "{\"name\":\"Dacia Duster\",\"brand\":\"Dacia\",\"model\":\"Duster\",\"plate\":\"777-H-6\","
+                + "\"imei\":\"490154203237518\",\"user_id\":" + karim + ",\"speed_limit_kmh\":90}";
+        DemoBackend.Reply v = send(b, "POST", "/vehicles", vehicle);
+        assertEquals(201, v.code);
+        int vid = json(v).getAsJsonObject().get("id").getAsInt();
+        assertEquals(409, send(b, "POST", "/vehicles", vehicle).code);                       // plaque / IMEI en double
+        assertEquals(422, send(b, "POST", "/vehicles", vehicle.replace("\"user_id\":" + karim, "\"user_id\":2")).code); // pas un client
+        JsonObject patched = json(send(b, "PATCH", "/vehicles/" + vid, "{\"speed_limit_kmh\":110,\"user_id\":3}")).getAsJsonObject();
+        assertEquals(110, patched.get("speed_limit_kmh").getAsInt());
+        assertEquals(3, patched.get("user_id").getAsInt());
+        // un boîtier ajouté par l'admin émet aussitôt en démo
+        assertEquals(200, call(b, "GET", "/vehicles/" + vid + "/position", NIGHT).code);
+    }
+
+    @Test
+    public void adminDemoFleetAndRequests() {
+        DemoBackend b = new DemoBackend(NIGHT);
+        send(b, "POST", "/vehicle-requests", "{\"brand\":\"Renault\",\"model\":\"Clio\",\"plate\":\"1-A-1\"}"); // client
+        b.setAdmin(true);
+        JsonArray fleet = json(call(b, "GET", "/fleet/positions", NIGHT)).getAsJsonArray();
+        assertEquals(4, fleet.size());
+        int online = 0;
+        for (JsonElement e : fleet) {
+            JsonObject o = e.getAsJsonObject();
+            if (o.get("status").getAsString().equals("online")) {
+                online++;
+                assertTrue(o.has("latitude"));
+            } else {
+                assertEquals("no_position", o.get("status").getAsString());  // la Fiat de Société Atlas
+                assertEquals("Société Atlas", o.get("owner_name").getAsString());
+            }
+        }
+        assertEquals(3, online);
+        assertEquals(404, call(b, "GET", "/vehicles/4/position", NIGHT).code);
+
+        JsonArray pending = json(b.handle("GET", "/vehicle-requests", Map.of("status", "pending"), "", NIGHT)).getAsJsonArray();
+        assertEquals(1, pending.size());
+        int rid = pending.get(0).getAsJsonObject().get("id").getAsInt();
+        assertEquals("done", json(send(b, "POST", "/vehicle-requests/" + rid + "/done", "")).getAsJsonObject().get("status").getAsString());
+        assertEquals(0, json(b.handle("GET", "/vehicle-requests", Map.of("status", "pending"), "", NIGHT)).getAsJsonArray().size());
+    }
+
+    @Test
+    public void clientDemoNeverReachesAdminRoutes() {
+        DemoBackend b = new DemoBackend(NIGHT);   // "Client démo"
+        assertEquals(403, call(b, "GET", "/users", NIGHT).code);
+        assertEquals(403, send(b, "POST", "/users", "{}").code);
+        assertEquals(403, send(b, "POST", "/vehicles", "{}").code);
+        assertEquals(403, send(b, "PATCH", "/vehicles/1", "{\"speed_limit_kmh\":90}").code);
+        assertEquals(403, send(b, "POST", "/vehicle-requests/1/done", "").code);
+        assertEquals(404, call(b, "GET", "/vehicles/4/position", NIGHT).code);   // véhicule d'un autre client
+        assertEquals(3, json(call(b, "GET", "/fleet/positions", NIGHT)).getAsJsonArray().size()); // les siens
+        // Régression : les routes client (zones, moteur) fonctionnent toujours
+        assertEquals(201, send(b, "POST", "/vehicles/2/zones",
+                "{\"name\":\"Dépôt\",\"latitude\":33.57,\"longitude\":-7.59,\"radius_m\":500}").code);
+        assertEquals(200, send(b, "POST", "/vehicles/1/engine-stop", "").code);
+    }
+
     @Test
     public void noUpdateInDemo() {
         DemoBackend b = new DemoBackend(NIGHT);

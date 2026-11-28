@@ -13,6 +13,12 @@
         android:title="@string/language"
         app:iconTint="@color/on_primary"
         app:showAsAction="ifRoom" />
+    <!-- Visible UNIQUEMENT si /auth/me renvoie role = admin (voir MainActivity) -->
+    <item
+        android:id="@+id/action_admin"
+        android:title="@string/admin_menu"
+        android:visible="false"
+        app:showAsAction="never" />
     <item
         android:id="@+id/action_workshop"
         android:title="@string/workshop_title"

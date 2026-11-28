@@ -11,6 +11,10 @@ from sqlalchemy.engine import Engine
 STATEMENTS = [
     # Tâche alertes : limite de vitesse par véhicule
     "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS speed_limit_kmh INTEGER",
+    # Espace admin Android : téléphone du client, marque / modèle du véhicule
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(20)",
+    "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS brand VARCHAR(50)",
+    "ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS model VARCHAR(50)",
 ]
 
 
