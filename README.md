@@ -4,7 +4,7 @@
 |------------|-------------------------------------------|
 | `backend/` | API FastAPI (voir `backend/README.md`)    |
 | `admin/`   | Interface d'administration React (à venir)|
-| `android/` | Application Android Java/XML (à venir)    |
+| `android/` | App Android Java/XML (voir `android/README.md`) |
 | `infra/`   | Docker Compose : PostgreSQL 16 + Traccar  |
 
 ## Démarrer l'infrastructure

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Version DEBUG uniquement : autorise HTTP en clair pour parler à l'API
+    lancée sur le PC (http://10.0.2.2:8000 ou http://192.168.x.x:8000).
+    La version release utilise src/main/res/xml/network_security_config.xml (HTTPS seul).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
