@@ -37,4 +37,28 @@
     <string name="map_attribution">© les contributeurs d\'OpenStreetMap</string>
     <string name="error_vehicle_not_found">Véhicule introuvable</string>
     <string name="error_positions_unavailable">Positions indisponibles (serveur sans source GPS)</string>
+
+    <!-- Unités et durées -->
+    <string name="speed_kmh">%1$d km/h</string>
+    <string name="distance_km">%1$s km</string>
+    <string name="time_just_now">à l\'instant</string>
+    <plurals name="minutes_ago">
+        <item quantity="one">il y a %d min</item>
+        <item quantity="other">il y a %d min</item>
+    </plurals>
+    <plurals name="hours_ago">
+        <item quantity="one">il y a %d h</item>
+        <item quantity="other">il y a %d h</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">il y a %d jour</item>
+        <item quantity="other">il y a %d jours</item>
+    </plurals>
+
+    <!-- Langue -->
+    <string name="language">Langue</string>
+    <string name="language_system">Langue du téléphone</string>
+    <!-- Noms des langues : toujours écrits dans leur propre langue -->
+    <string name="language_french" translatable="false">Français</string>
+    <string name="language_arabic" translatable="false">العربية</string>
 </resources>

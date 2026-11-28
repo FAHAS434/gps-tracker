@@ -59,6 +59,7 @@ public class LoginActivity extends AppCompatActivity {
         errorText = findViewById(R.id.errorText);
 
         loginButton.setOnClickListener(v -> attemptLogin());
+        findViewById(R.id.languageButton).setOnClickListener(v -> LanguageHelper.showPicker(this));
         // Touche "OK" du clavier dans le champ mot de passe = se connecter
         passwordInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {

@@ -8,12 +8,13 @@ import java.time.format.DateTimeParseException;
 import java.util.Locale;
 
 /**
- * Mise en forme des positions pour l'affichage.
- * Classe Java pure (sans Android) : testable avec JUnit.
+ * Calculs et mises en forme NEUTRES (sans texte français ou arabe).
+ * Les textes ("il y a 5 min", "km/h"...) sont dans les ressources strings.xml,
+ * pour être traduits. Classe Java pure (sans Android) : testable avec JUnit.
  */
 public final class PositionFormatter {
 
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE);
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
 
     private PositionFormatter() {
     }
@@ -24,28 +25,18 @@ public final class PositionFormatter {
         return t == null ? "--:--" : t.atZoneSameInstant(zone).format(TIME);
     }
 
-    /** 42.36 -> "42 km/h". */
-    public static String speed(double speedKmh) {
-        return Math.round(Math.max(0, speedKmh)) + " km/h";
+    /** Vitesse arrondie, jamais négative : 42.6 -> 43. */
+    public static long speedRounded(double speedKmh) {
+        return Math.round(Math.max(0, speedKmh));
     }
 
-    /** "à l'instant", "il y a 5 min", "il y a 2 h", "il y a 3 j". */
-    public static String ago(String isoTimestamp, OffsetDateTime now) {
+    /** Minutes écoulées depuis la position (0 si dans le futur), ou -1 si date invalide. */
+    public static long minutesAgo(String isoTimestamp, OffsetDateTime now) {
         OffsetDateTime t = parse(isoTimestamp);
         if (t == null) {
-            return "";
+            return -1;
         }
-        long minutes = Duration.between(t, now).toMinutes();
-        if (minutes < 1) {
-            return "à l'instant";
-        }
-        if (minutes < 60) {
-            return "il y a " + minutes + " min";
-        }
-        if (minutes < 24 * 60) {
-            return "il y a " + (minutes / 60) + " h";
-        }
-        return "il y a " + (minutes / (24 * 60)) + " j";
+        return Math.max(0, Duration.between(t, now).toMinutes());
     }
 
     /** Distance totale (km) d'une suite de points [lat, lon] (formule de haversine). */
@@ -57,9 +48,9 @@ public final class PositionFormatter {
         return total;
     }
 
-    /** 12.345 -> "12,3 km". */
-    public static String distance(double km) {
-        return String.format(Locale.FRANCE, "%.1f km", km);
+    /** 12.345 -> "12,3" (fr) ou "12.3" (en) : une décimale, séparateur de la langue. */
+    public static String oneDecimal(double value, Locale locale) {
+        return String.format(locale, "%.1f", value);
     }
 
     static double haversineKm(double lat1, double lon1, double lat2, double lon2) {

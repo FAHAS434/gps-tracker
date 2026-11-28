@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Langues proposées dans Paramètres > Applications > GPS Tracker > Langue (Android 13+) -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="fr" />
+    <locale android:name="ar-MA" />
+</locale-config>

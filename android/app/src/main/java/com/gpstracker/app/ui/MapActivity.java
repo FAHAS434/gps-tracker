@@ -37,6 +37,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -199,7 +200,7 @@ public class MapActivity extends AppCompatActivity {
     private void showPosition(VehiclePosition pos) {
         GeoPoint point = new GeoPoint(pos.latitude, pos.longitude);
         marker.setPosition(point);
-        marker.setSnippet(PositionFormatter.speed(pos.speedKmh));
+        marker.setSnippet(speedText(pos.speedKmh));
 
         // Prolonger le trajet avec la nouvelle position
         track.addPoint(point);
@@ -211,7 +212,7 @@ public class MapActivity extends AppCompatActivity {
         firstPosition = false;
 
         String state = pos.moving
-                ? getString(R.string.status_moving, PositionFormatter.speed(pos.speedKmh))
+                ? getString(R.string.status_moving, speedText(pos.speedKmh))
                 : getString(R.string.status_stopped);
         if (pos.simulated) {
             state += " · " + getString(R.string.simulated);
@@ -219,7 +220,7 @@ public class MapActivity extends AppCompatActivity {
         statusText.setText(state);
         lastUpdateText = getString(R.string.last_update,
                 PositionFormatter.time(pos.timestamp, ZoneId.systemDefault()),
-                PositionFormatter.ago(pos.timestamp, OffsetDateTime.now()));
+                agoText(PositionFormatter.minutesAgo(pos.timestamp, OffsetDateTime.now())));
         updateDistance();
         map.invalidate();
     }
@@ -231,9 +232,37 @@ public class MapActivity extends AppCompatActivity {
         for (int i = 0; i < points.size(); i++) {
             coords[i] = new double[]{points.get(i).getLatitude(), points.get(i).getLongitude()};
         }
-        String distance = getString(R.string.distance_today,
-                PositionFormatter.distance(PositionFormatter.distanceKm(coords)));
+        String km = PositionFormatter.oneDecimal(PositionFormatter.distanceKm(coords), currentLocale());
+        String distance = getString(R.string.distance_today, getString(R.string.distance_km, km));
         detailText.setText(lastUpdateText == null ? distance : lastUpdateText + "\n" + distance);
+    }
+
+    private String speedText(double speedKmh) {
+        return getString(R.string.speed_kmh, PositionFormatter.speedRounded(speedKmh));
+    }
+
+    /** "à l'instant", "il y a 5 min", "منذ دقيقتين"... (pluriels gérés par Android). */
+    private String agoText(long minutes) {
+        if (minutes < 0) {
+            return "";
+        }
+        if (minutes < 1) {
+            return getString(R.string.time_just_now);
+        }
+        if (minutes < 60) {
+            int n = (int) minutes;
+            return getResources().getQuantityString(R.plurals.minutes_ago, n, n);
+        }
+        if (minutes < 24 * 60) {
+            int n = (int) (minutes / 60);
+            return getResources().getQuantityString(R.plurals.hours_ago, n, n);
+        }
+        int n = (int) (minutes / (24 * 60));
+        return getResources().getQuantityString(R.plurals.days_ago, n, n);
+    }
+
+    private Locale currentLocale() {
+        return getResources().getConfiguration().getLocales().get(0);
     }
 
     private static boolean hasDistinctPoints(List<GeoPoint> points) {

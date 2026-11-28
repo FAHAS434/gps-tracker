@@ -12,6 +12,17 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <!-- Choix de la langue (en haut, côté "fin" : à droite en français, à gauche en arabe) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/languageButton"
+            style="@style/Widget.Material3.Button.TextButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginBottom="16dp"
+            android:text="@string/language"
+            app:icon="@drawable/ic_language" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -43,6 +54,7 @@
                 android:autofillHints="emailAddress"
                 android:imeOptions="actionNext"
                 android:inputType="textEmailAddress"
+                android:textDirection="ltr"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -62,6 +74,7 @@
                 android:autofillHints="password"
                 android:imeOptions="actionDone"
                 android:inputType="textPassword"
+                android:textDirection="ltr"
                 android:maxLines="1" />
         </com.google.android.material.textfield.TextInputLayout>
 

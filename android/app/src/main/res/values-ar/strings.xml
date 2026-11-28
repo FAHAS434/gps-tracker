@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Traduction arabe (affichage de droite à gauche géré automatiquement par Android) -->
+<resources>
+    <string name="app_name">تتبع GPS</string>
+
+    <!-- Connexion -->
+    <string name="login_title">تسجيل الدخول</string>
+    <string name="login_subtitle">تابع مركباتك في الوقت الحقيقي</string>
+    <string name="email_hint">البريد الإلكتروني</string>
+    <string name="password_hint">كلمة المرور</string>
+    <string name="login_button">تسجيل الدخول</string>
+
+    <!-- Erreurs -->
+    <string name="error_email_empty">أدخل بريدك الإلكتروني</string>
+    <string name="error_email_invalid">بريد إلكتروني غير صالح</string>
+    <string name="error_password_empty">أدخل كلمة المرور</string>
+    <string name="error_bad_credentials">البريد الإلكتروني أو كلمة المرور غير صحيحة</string>
+    <string name="error_network">تعذّر الاتصال بالخادم. تحقق من اتصالك ومن العنوان في ApiConfig.java.</string>
+    <string name="error_server">خطأ في الخادم (الرمز %1$d)</string>
+
+    <!-- Écran principal -->
+    <string name="welcome">مرحبًا %1$s</string>
+    <string name="role_label">الدور: %1$s</string>
+    <string name="role_admin">مسؤول</string>
+    <string name="role_client">عميل</string>
+    <string name="logout_button">تسجيل الخروج</string>
+    <string name="my_vehicles">مركباتي</string>
+    <string name="no_vehicles">لا توجد مركبات حاليًا.</string>
+    <string name="imei_label">IMEI: %1$s</string>
+
+    <!-- Carte -->
+    <string name="loading_position">جارٍ تحميل الموقع…</string>
+    <string name="status_moving">في حركة · %1$s</string>
+    <string name="status_stopped">متوقفة</string>
+    <string name="simulated">محاكاة</string>
+    <string name="last_update">آخر موقع: %1$s (%2$s)</string>
+    <string name="distance_today">المسافة اليوم: %1$s</string>
+    <string name="map_attribution">© مساهمو OpenStreetMap</string>
+    <string name="error_vehicle_not_found">المركبة غير موجودة</string>
+    <string name="error_positions_unavailable">المواقع غير متاحة (لا يوجد مصدر GPS على الخادم)</string>
+
+    <!-- Unités et durées -->
+    <string name="speed_kmh">%1$d كم/س</string>
+    <string name="distance_km">%1$s كم</string>
+    <string name="time_just_now">الآن</string>
+    <!-- Pluriels arabes : 1 (one), 2 (two), 3-10 (few), 11-99 (many), 100+ (other) -->
+    <plurals name="minutes_ago">
+        <item quantity="zero">منذ %d دقيقة</item>
+        <item quantity="one">منذ دقيقة واحدة</item>
+        <item quantity="two">منذ دقيقتين</item>
+        <item quantity="few">منذ %d دقائق</item>
+        <item quantity="many">منذ %d دقيقة</item>
+        <item quantity="other">منذ %d دقيقة</item>
+    </plurals>
+    <plurals name="hours_ago">
+        <item quantity="zero">منذ %d ساعة</item>
+        <item quantity="one">منذ ساعة واحدة</item>
+        <item quantity="two">منذ ساعتين</item>
+        <item quantity="few">منذ %d ساعات</item>
+        <item quantity="many">منذ %d ساعة</item>
+        <item quantity="other">منذ %d ساعة</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="zero">منذ %d يوم</item>
+        <item quantity="one">منذ يوم واحد</item>
+        <item quantity="two">منذ يومين</item>
+        <item quantity="few">منذ %d أيام</item>
+        <item quantity="many">منذ %d يومًا</item>
+        <item quantity="other">منذ %d يوم</item>
+    </plurals>
+
+    <!-- Langue -->
+    <string name="language">اللغة</string>
+    <string name="language_system">لغة الهاتف</string>
+</resources>

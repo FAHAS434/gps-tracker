@@ -1,6 +1,7 @@
 # Android - App GPS Tracker (Java + XML)
 
 - minSdk 26 (Android 8.0), targetSdk 35
+- Langues : **français** (par défaut) et **arabe** (mise en page de droite à gauche)
 - **Connexion** → `POST /auth/login` → token JWT gardé **chiffré** sur le téléphone
 - **Mes véhicules** → nom + rôle (`GET /auth/me`) et liste (`GET /vehicles`),
   tirer vers le bas pour recharger, menu ⋮ → Se déconnecter
@@ -40,7 +41,8 @@ app/src/main/java/com/gpstracker/app/
 │   ├── LoginActivity.java       # écran de connexion (écran de démarrage)
 │   ├── MainActivity.java        # liste des véhicules
 │   ├── VehicleAdapter.java      # une carte par véhicule dans la liste
-│   └── MapActivity.java         # carte : position + trajet du jour
+│   ├── MapActivity.java         # carte : position + trajet du jour
+│   └── LanguageHelper.java      # choix de la langue (français / arabe)
 └── util/
     ├── LoginValidator.java      # vérification du formulaire (testée avec JUnit)
     └── PositionFormatter.java   # heure, vitesse, distance (testée avec JUnit)
@@ -63,6 +65,27 @@ Ouvrir le dossier `android/` dans Android Studio, ou en PowerShell :
 APK : `app\build\outputs\apk\debug\app-debug.apk`
 
 Tests unitaires : `.\gradlew.bat testDebugUnitTest`
+
+## Langues (français / العربية)
+
+- Choix de la langue : bouton **Langue** sur l'écran de connexion, ou icône 🌐 en haut
+  de « Mes véhicules ». Options : langue du téléphone, Français, العربية.
+- Le choix est gardé au redémarrage. Sur Android 13+, il apparaît aussi dans
+  Paramètres → Applications → GPS Tracker → Langue.
+- En arabe, Android inverse la mise en page (RTL). L'email, le mot de passe et les
+  plaques restent écrits de gauche à droite. Les chiffres restent latins (usage marocain).
+
+Fichiers :
+
+| Fichier                              | Contenu                     |
+|--------------------------------------|-----------------------------|
+| `res/values/strings.xml`             | textes en français          |
+| `res/values-ar/strings.xml`          | textes en arabe             |
+| `ui/LanguageHelper.java`             | fenêtre de choix de langue  |
+
+**Ajouter un texte** : l'ajouter dans les DEUX fichiers `strings.xml`.
+Le test `TranslationsTest` fait échouer le build si une traduction manque
+ou si les paramètres (`%1$s`, `%d`...) diffèrent.
 
 ## Carte : à savoir
 

@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.Locale;
 
 import org.junit.Test;
 
@@ -27,26 +28,39 @@ public class PositionFormatterTest {
     }
 
     @Test
+    public void timeUsesLatinDigitsEvenInArabic() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ar"));
+            assertEquals("10:45", PositionFormatter.time("2026-11-28T10:45:00Z", UTC));
+        } finally {
+            Locale.setDefault(previous);
+        }
+    }
+
+    @Test
     public void invalidTime() {
         assertEquals("--:--", PositionFormatter.time("pas une date", UTC));
         assertEquals("--:--", PositionFormatter.time(null, UTC));
     }
 
     @Test
-    public void speed() {
-        assertEquals("42 km/h", PositionFormatter.speed(42.36));
-        assertEquals("0 km/h", PositionFormatter.speed(0));
-        assertEquals("0 km/h", PositionFormatter.speed(-3));
+    public void speedRounded() {
+        assertEquals(42, PositionFormatter.speedRounded(42.36));
+        assertEquals(43, PositionFormatter.speedRounded(42.6));
+        assertEquals(0, PositionFormatter.speedRounded(0));
+        assertEquals(0, PositionFormatter.speedRounded(-3));
     }
 
     @Test
-    public void ago() {
+    public void minutesAgo() {
         OffsetDateTime now = OffsetDateTime.parse("2026-11-28T12:00:00Z");
-        assertEquals("à l'instant", PositionFormatter.ago("2026-11-28T11:59:40Z", now));
-        assertEquals("il y a 5 min", PositionFormatter.ago("2026-11-28T11:55:00Z", now));
-        assertEquals("il y a 2 h", PositionFormatter.ago("2026-11-28T10:00:00Z", now));
-        assertEquals("il y a 3 j", PositionFormatter.ago("2026-11-25T12:00:00Z", now));
-        assertEquals("", PositionFormatter.ago(null, now));
+        assertEquals(0, PositionFormatter.minutesAgo("2026-11-28T11:59:40Z", now));
+        assertEquals(5, PositionFormatter.minutesAgo("2026-11-28T11:55:00Z", now));
+        assertEquals(120, PositionFormatter.minutesAgo("2026-11-28T10:00:00Z", now));
+        assertEquals(0, PositionFormatter.minutesAgo("2026-11-28T12:03:00Z", now)); // futur
+        assertEquals(-1, PositionFormatter.minutesAgo(null, now));
+        assertEquals(-1, PositionFormatter.minutesAgo("abc", now));
     }
 
     @Test
@@ -63,7 +77,8 @@ public class PositionFormatterTest {
     }
 
     @Test
-    public void distanceText() {
-        assertEquals("12,3 km", PositionFormatter.distance(12.345));
+    public void oneDecimalUsesLanguageSeparator() {
+        assertEquals("12,3", PositionFormatter.oneDecimal(12.345, Locale.FRANCE));
+        assertEquals("12.3", PositionFormatter.oneDecimal(12.345, Locale.US));
     }
 }
