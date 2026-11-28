@@ -253,4 +253,48 @@
     <string name="demo_choose_title">Démo sans serveur</string>
     <string name="demo_as_client">Client démo (3 véhicules)</string>
     <string name="demo_as_admin">Admin démo (espace admin)</string>
+
+    <!-- Écran véhicule : panneau du bas -->
+    <string name="now_title">Maintenant</string>
+    <string name="status_stopped_for">À l\'arrêt depuis %1$s</string>
+    <string name="stopped_over_24h">À l\'arrêt depuis plus de 24 h</string>
+    <string name="address_unknown">Adresse inconnue</string>
+    <string name="address_loading">Recherche de l\'adresse…</string>
+    <string name="ignition_on">Contact ON</string>
+    <string name="ignition_off">Contact OFF</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h %2$02d</string>
+    <string name="device_title">Boîtier</string>
+    <string name="device_state">État</string>
+    <string name="device_online">En ligne</string>
+    <string name="device_offline">Hors ligne</string>
+    <string name="device_last_comm">Dernière communication</string>
+    <string name="device_power">Batterie du véhicule</string>
+    <string name="device_battery">Batterie du boîtier</string>
+    <string name="device_battery_value">%1$s · %2$d %%</string>
+    <string name="device_battery_percent">%1$d %%</string>
+    <string name="device_gps">Signal GPS</string>
+    <string name="device_gsm">Signal GSM</string>
+    <string name="device_gsm_value">%1$s (%2$d/5)</string>
+    <string name="device_not_provided">Non fourni par le boîtier</string>
+    <plurals name="satellites">
+        <item quantity="one">%d satellite</item>
+        <item quantity="other">%d satellites</item>
+    </plurals>
+    <string name="today_title">Aujourd\'hui</string>
+    <string name="today_distance">Distance</string>
+    <string name="today_driving">Conduite</string>
+    <string name="today_max_speed">Vitesse max</string>
+    <string name="today_stops">Arrêts</string>
+    <string name="trips_title">Trajets du jour</string>
+    <string name="trips_empty">Aucun trajet aujourd\'hui</string>
+    <string name="trip_ongoing">en cours</string>
+    <string name="trip_route">%1$s → %2$s</string>
+    <string name="trip_details">%1$s · %2$s · %3$s</string>
+    <string name="trip_selected">Trajet affiché seul sur la carte</string>
+    <string name="show_all_day">Toute la journée</string>
+    <string name="replay_play">Lire le trajet</string>
+    <string name="replay_pause">Pause</string>
+    <string name="replay_position">%1$s · %2$s</string>
+    <string name="replay_hint">Relecture : appuyez sur ▶ ou faites glisser le curseur</string>
 </resources>

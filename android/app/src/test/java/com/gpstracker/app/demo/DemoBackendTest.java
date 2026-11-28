@@ -37,16 +37,15 @@ public class DemoBackendTest {
     public void simulationIsDeterministicAndStaysInCasablanca() {
         LocalDate day = LocalDate.of(2026, 11, 20);
         List<DemoSimulation.Point> a = DemoSimulation.day("DEMO000000000001", day, TZ);
-        List<DemoSimulation.Point> b = DemoSimulation.day("DEMO000000000001", day, TZ);
-        assertEquals(720, a.size());
-        for (int i = 0; i < a.size(); i++) {
-            assertEquals(a.get(i).latitude, b.get(i).latitude, 0);
-            assertTrue(a.get(i).latitude >= 33.48 && a.get(i).latitude <= 33.585);
-            assertTrue(a.get(i).longitude >= -7.70 && a.get(i).longitude <= -7.48);
+        assertEquals(2880, a.size());                                   // un point toutes les 30 s
+        assertTrue(a == DemoSimulation.day("DEMO000000000001", day, TZ)); // même journée (cache)
+        for (DemoSimulation.Point p : a) {
+            assertTrue(p.latitude >= 33.52 && p.latitude <= 33.61);
+            assertTrue(p.longitude >= -7.71 && p.longitude <= -7.50);
         }
         // garé la nuit, a roulé dans la journée, revenu au même endroit
         assertFalse(a.get(0).moving);
-        assertEquals(a.get(0).latitude, a.get(719).latitude, 1e-9);
+        assertEquals(a.get(0).latitude, a.get(2879).latitude, 1e-9);
         assertTrue(a.stream().anyMatch(p -> p.moving));
     }
 
@@ -66,9 +65,9 @@ public class DemoBackendTest {
         assertTrue(lat > 33.4 && lat < 33.6);
 
         DemoBackend.Reply past = b.handle("GET", "/vehicles/2/history", Map.of("date", "2026-11-19"), "", EVENING);
-        assertEquals(720, json(past).getAsJsonObject().get("count").getAsInt());
+        assertEquals(2880, json(past).getAsJsonObject().get("count").getAsInt());
         DemoBackend.Reply today = b.handle("GET", "/vehicles/2/history", Map.of("date", "2026-11-20"), "", NIGHT);
-        assertEquals(91, json(today).getAsJsonObject().get("count").getAsInt()); // 00:00 -> 03:00 inclus
+        assertEquals(361, json(today).getAsJsonObject().get("count").getAsInt()); // 00:00 -> 03:00 inclus (30 s)
         assertEquals(422, b.handle("GET", "/vehicles/2/history", Map.of("date", "2026-11-21"), "", NIGHT).code);
         assertEquals(422, b.handle("GET", "/vehicles/2/history", Map.of("date", "abc"), "", NIGHT).code);
         assertEquals(404, call(b, "GET", "/vehicles/9/position", NIGHT).code);
@@ -140,7 +139,7 @@ public class DemoBackendTest {
         double sum = 0;
         for (JsonElement d : days) {
             double km = d.getAsJsonObject().get("distance_km").getAsDouble();
-            assertTrue("km=" + km, km > 40 && km < 250);                  // journée simulée réaliste
+            assertTrue("km=" + km, km > 3 && km < 250);                   // dimanche : une sortie ; semaine : plus
             sum += km;
         }
         assertEquals(sum, daily.get("total_km").getAsDouble(), 0.11);

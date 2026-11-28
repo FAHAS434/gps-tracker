@@ -276,4 +276,52 @@
     <string name="demo_choose_title">تجربة بدون خادم</string>
     <string name="demo_as_client">عميل تجريبي (3 مركبات)</string>
     <string name="demo_as_admin">مسؤول تجريبي (فضاء المسؤول)</string>
+
+    <!-- Écran véhicule : panneau du bas -->
+    <string name="now_title">الآن</string>
+    <string name="status_stopped_for">متوقفة منذ %1$s</string>
+    <string name="stopped_over_24h">متوقفة منذ أكثر من 24 ساعة</string>
+    <string name="address_unknown">عنوان غير معروف</string>
+    <string name="address_loading">جارٍ البحث عن العنوان…</string>
+    <string name="ignition_on">المحرك يعمل (ON)</string>
+    <string name="ignition_off">المحرك مطفأ (OFF)</string>
+    <string name="duration_minutes">%1$d د</string>
+    <string name="duration_hours">%1$d س %2$02d د</string>
+    <string name="device_title">جهاز التتبع</string>
+    <string name="device_state">الحالة</string>
+    <string name="device_online">متصل</string>
+    <string name="device_offline">غير متصل</string>
+    <string name="device_last_comm">آخر اتصال</string>
+    <string name="device_power">بطارية المركبة</string>
+    <string name="device_battery">بطارية الجهاز</string>
+    <string name="device_battery_value">%1$s · %2$d %%</string>
+    <string name="device_battery_percent">%1$d %%</string>
+    <string name="device_gps">إشارة GPS</string>
+    <string name="device_gsm">إشارة GSM</string>
+    <string name="device_gsm_value">%1$s (%2$d/5)</string>
+    <string name="device_not_provided">غير متوفر من الجهاز</string>
+    <plurals name="satellites">
+        <item quantity="zero">%d قمر صناعي</item>
+        <item quantity="one">%d قمر صناعي</item>
+        <item quantity="two">%d قمران صناعيان</item>
+        <item quantity="few">%d أقمار صناعية</item>
+        <item quantity="many">%d قمرًا صناعيًا</item>
+        <item quantity="other">%d قمر صناعي</item>
+    </plurals>
+    <string name="today_title">اليوم</string>
+    <string name="today_distance">المسافة</string>
+    <string name="today_driving">مدة القيادة</string>
+    <string name="today_max_speed">السرعة القصوى</string>
+    <string name="today_stops">التوقفات</string>
+    <string name="trips_title">رحلات اليوم</string>
+    <string name="trips_empty">لا توجد رحلات اليوم</string>
+    <string name="trip_ongoing">جارية</string>
+    <string name="trip_route">%1$s ← %2$s</string>
+    <string name="trip_details">%1$s · %2$s · %3$s</string>
+    <string name="trip_selected">الرحلة معروضة وحدها على الخريطة</string>
+    <string name="show_all_day">اليوم كاملاً</string>
+    <string name="replay_play">تشغيل الرحلة</string>
+    <string name="replay_pause">إيقاف مؤقت</string>
+    <string name="replay_position">%1$s · %2$s</string>
+    <string name="replay_hint">إعادة التشغيل: اضغط ▶ أو اسحب المؤشر</string>
 </resources>

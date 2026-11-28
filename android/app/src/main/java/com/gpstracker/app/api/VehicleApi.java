@@ -1,6 +1,7 @@
 package com.gpstracker.app.api;
 
 import com.gpstracker.app.api.model.AlertItem;
+import com.gpstracker.app.api.model.DayTrips;
 import com.gpstracker.app.api.model.EngineCommand;
 import com.gpstracker.app.api.model.EngineStatus;
 import com.gpstracker.app.api.model.MarkReadRequest;
@@ -10,6 +11,7 @@ import com.gpstracker.app.api.model.ShareRequest;
 import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.api.model.VehicleHistory;
 import com.gpstracker.app.api.model.VehiclePosition;
+import com.gpstracker.app.api.model.VehicleStatus;
 import com.gpstracker.app.api.model.VehicleRequestCreate;
 import com.gpstracker.app.api.model.VehicleRequestItem;
 import com.gpstracker.app.api.model.Zone;
@@ -38,6 +40,14 @@ public interface VehicleApi {
     /** date au format YYYY-MM-DD. */
     @GET("vehicles/{id}/history")
     Call<VehicleHistory> history(@Path("id") int vehicleId, @Query("date") String date);
+
+    /** Panneaux "Maintenant" (adresse, contact, arrêt) et "Boîtier". */
+    @GET("vehicles/{id}/status")
+    Call<VehicleStatus> status(@Path("id") int vehicleId);
+
+    /** Résumé du jour + trajets (départ -> arrivée). date au format YYYY-MM-DD. */
+    @GET("vehicles/{id}/trips")
+    Call<DayTrips> trips(@Path("id") int vehicleId, @Query("date") String date);
 
     // ---------- Alertes ----------
 

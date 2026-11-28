@@ -16,6 +16,8 @@
 - **Mode démo** (bouton « Essayer la démo » sur l'écran de connexion) : **sans serveur**,
   au choix **Client démo** ou **Admin démo** (espace admin complet : 2 clients, 4 véhicules dont un
   boîtier qui n'émet pas) ; véhicules simulés autour de Casablanca (carte, historique, alertes, zones, moteur).
+  Les trajets de démo suivent un **réseau routier simplifié de Casablanca** (boulevards, autoroute,
+  feux rouges) : domicile → travail, missions, retour ; tracé approximatif, pas un vrai GPS.
   Bandeau orange « MODE DÉMO ». Menu ⋮ › Se déconnecter pour quitter. Le fond de carte
   (OpenStreetMap) demande quand même Internet.
 - **Connexion** → `POST /auth/login` → token JWT gardé **chiffré** sur le téléphone
@@ -32,8 +34,15 @@
   les nouvelles sont marquées comme lues à l'ouverture
 - **Carte** (osmdroid / OpenStreetMap, **sans clé API**) :
   - trajet du jour en bleu (`GET /vehicles/{id}/history?date=aujourd'hui`)
-  - position actuelle (`GET /vehicles/{id}/position`), rafraîchie toutes les **30 s**
-  - état (en mouvement / à l'arrêt), heure de la dernière position, distance du jour
+  - **panneau du bas qui glisse vers le haut** :
+    - **Maintenant** (`GET /vehicles/{id}/status`, toutes les **30 s**) : en mouvement / à l'arrêt
+      depuis combien de temps, **adresse**, vitesse, **contact ON/OFF**, dernière position
+    - **Relecture** : bouton ▶/⏸ + curseur de temps ; la flèche avance sur la carte avec l'heure et la vitesse
+    - **Aujourd'hui** (`GET /vehicles/{id}/trips?date=`) : km, temps de conduite, vitesse max, nombre d'arrêts
+    - **Trajets du jour** : départ → arrivée (adresses), heures, durée, km ;
+      **toucher un trajet = il s'affiche seul** sur la carte (départ 🟢, arrivée 🔴), « Toute la journée » pour revenir
+    - **Boîtier** : batterie du véhicule et du boîtier, satellites GPS, signal GSM, dernière communication
+      (« Non fourni par le boîtier » si Traccar ne donne pas la valeur)
   - **zones** : appui long sur la carte → nom + rayon ; toucher une zone (ou menu ⋮ → Zones)
     pour la supprimer ; alerte à l'entrée et à la sortie
   - **coupure moteur** : bouton avec **double confirmation** ; refusée par le serveur si le
@@ -79,7 +88,8 @@ app/src/main/java/com/gpstracker/app/
 │   ├── LoginActivity.java       # écran de connexion (écran de démarrage)
 │   ├── MainActivity.java        # liste des véhicules
 │   ├── VehicleAdapter.java      # une carte par véhicule dans la liste
-│   ├── MapActivity.java         # carte : position + trajet du jour
+│   ├── MapActivity.java         # écran véhicule : carte + panneau (maintenant, trajets, relecture, boîtier)
+│   ├── TripAdapter.java         # liste des trajets du jour
 │   ├── LanguageHelper.java      # choix de la langue (français / arabe)
 │   └── ServerDialog.java        # fenêtre cachée : adresse du serveur
 ├── demo/                        # mode démo : faux serveur intégré (intercepteur OkHttp)

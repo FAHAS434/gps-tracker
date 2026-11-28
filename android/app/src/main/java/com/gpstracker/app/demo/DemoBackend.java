@@ -232,7 +232,8 @@ public class DemoBackend {
                     return error(404, "Véhicule introuvable");
                 }
                 String action = p.length >= 3 ? p[2] : "";
-                if (SILENT_IMEI.equals(v.imei) && (action.equals("position") || action.equals("history"))) {
+                if (SILENT_IMEI.equals(v.imei) && (action.equals("position") || action.equals("history")
+                        || action.equals("status") || action.equals("trips"))) {
                     return error(404, "Aucune position reçue de ce traceur pour l'instant");
                 }
                 switch (method + " " + action) {
@@ -254,6 +255,10 @@ public class DemoBackend {
                         return engine(v, false, now);
                     case "POST share":
                         return error(409, "Partage indisponible en mode démo");
+                    case "GET status":
+                        return status(v, now);
+                    case "GET trips":
+                        return trips(v, query.get("date"), now);
                     case "GET reports":
                         return report(v, p.length >= 4 ? p[3] : "", query, now);
                     default:
@@ -298,7 +303,7 @@ public class DemoBackend {
     private Map<String, Object> positionJson(DemoVehicle v, DemoSimulation.Point pt, boolean withVehicle) {
         Map<String, Object> m = map("timestamp", ISO.format(pt.time), "latitude", pt.latitude,
                 "longitude", pt.longitude, "speed_kmh", pt.speedKmh, "course", pt.course,
-                "moving", pt.moving, "ignition", pt.moving);
+                "moving", pt.moving, "ignition", pt.ignition);
         if (withVehicle) {
             m.put("vehicle_id", v.id);
             m.put("simulated", true);
@@ -387,15 +392,15 @@ public class DemoBackend {
                     vehicleZones.add(z);
                 }
             }
-            boolean ignition = points.get(0).moving;
+            boolean ignition = points.get(0).ignition;
             boolean overspeed = false;
             Map<Integer, Boolean> inside = new HashMap<>();
 
             for (DemoSimulation.Point pt : points) {
-                if (pt.moving && !ignition) {
+                if (pt.ignition && !ignition) {
                     alerts.add(alert(v, "ignition_on", pt, v.name + " : contact allumé", null, null));
                 }
-                ignition = pt.moving;
+                ignition = pt.ignition;
 
                 if (v.speedLimit != null) {
                     if (pt.speedKmh > v.speedLimit && !overspeed) {
@@ -528,6 +533,69 @@ public class DemoBackend {
 
     private static String text(JsonObject o, String key) {
         return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsString().trim() : "";
+    }
+
+    // ------------------------------------------------------------------ écran véhicule
+
+    private Map<String, Object> place(DemoSimulation.Point p) {
+        return map("latitude", p.latitude, "longitude", p.longitude, "time", ISO.format(p.time),
+                "address", DemoRoads.address(p.latitude, p.longitude));
+    }
+
+    /** Trajets du jour + résumé (comme GET /vehicles/{id}/trips du serveur). */
+    private Reply trips(DemoVehicle v, String dateText, ZonedDateTime now) {
+        LocalDate day;
+        try {
+            day = LocalDate.parse(dateText == null ? "" : dateText);
+        } catch (DateTimeParseException e) {
+            return error(422, "Date invalide (format YYYY-MM-DD)");
+        }
+        if (day.isAfter(now.toLocalDate())) {
+            return error(422, "La date ne peut pas être dans le futur");
+        }
+        List<DemoSimulation.Point> points = DemoSimulation.history(v.imei, day, now);
+        List<DemoTrips.Trip> found = DemoTrips.detect(points);
+        DemoSimulation.DayStats stats = DemoSimulation.stats(day, points);
+        List<Object> list = new ArrayList<>();
+        for (DemoTrips.Trip t : found) {
+            list.add(map("start", place(t.start), "end", place(t.end), "distance_km", t.distanceKm,
+                    "duration_minutes", t.durationMinutes, "max_speed_kmh", t.maxSpeedKmh, "ongoing", t.ongoing));
+        }
+        return ok(map("vehicle_id", v.id, "date", day.toString(), "simulated", true,
+                "summary", map("distance_km", stats.distanceKm, "driving_minutes", stats.drivingMinutes,
+                        "max_speed_kmh", stats.maxSpeedKmh, "stops", Math.max(0, found.size() - 1),
+                        "trips", found.size()),
+                "trips", list));
+    }
+
+    /** Panneaux "Maintenant" et "Boîtier" (comme GET /vehicles/{id}/status du serveur). */
+    private Reply status(DemoVehicle v, ZonedDateTime now) {
+        DemoSimulation.Point pt = DemoSimulation.latest(v.imei, now);
+        String stoppedSince = null;
+        boolean over24h = false;
+        if (!pt.moving) {
+            List<DemoSimulation.Point> points = new ArrayList<>(
+                    DemoSimulation.day(v.imei, now.toLocalDate().minusDays(1), now.getZone()));
+            points.addAll(DemoSimulation.history(v.imei, now.toLocalDate(), now));
+            for (int i = points.size() - 1; i > 0; i--) {
+                if (points.get(i - 1).moving) {
+                    stoppedSince = ISO.format(points.get(i).time);
+                    break;
+                }
+            }
+            if (stoppedSince == null) {
+                over24h = true;
+                stoppedSince = ISO.format(points.get(0).time);
+            }
+        }
+        Map<String, Object> device = map("online", true, "last_communication", ISO.format(now.minusSeconds(12)),
+                "external_voltage", pt.ignition ? 13.9 : 12.6, "battery_voltage", 4.1, "battery_level", 96,
+                "satellites", pt.moving ? 10 : 8, "gsm_signal", 4);
+        return ok(map("vehicle_id", v.id, "simulated", true, "timestamp", ISO.format(pt.time),
+                "latitude", pt.latitude, "longitude", pt.longitude,
+                "address", DemoRoads.address(pt.latitude, pt.longitude), "speed_kmh", pt.speedKmh,
+                "course", pt.course, "moving", pt.moving, "ignition", pt.ignition,
+                "stopped_since", stoppedSince, "stopped_more_than_24h", over24h, "device", device));
     }
 
     // ------------------------------------------------------------------ espace admin

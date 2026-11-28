@@ -2,27 +2,38 @@ package com.gpstracker.app.ui;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.gpstracker.app.BuildConfig;
 import com.gpstracker.app.R;
-import com.gpstracker.app.demo.DemoBanner;
 import com.gpstracker.app.api.ApiClient;
+import com.gpstracker.app.api.model.DayTrips;
 import com.gpstracker.app.api.model.Position;
 import com.gpstracker.app.api.model.VehicleHistory;
-import com.gpstracker.app.api.model.VehiclePosition;
+import com.gpstracker.app.api.model.VehicleStatus;
 import com.gpstracker.app.auth.TokenManager;
 import com.gpstracker.app.config.ServerConfig;
+import com.gpstracker.app.demo.DemoBanner;
 import com.gpstracker.app.util.PositionFormatter;
+import com.gpstracker.app.util.TripTimeline;
 
 import org.osmdroid.config.Configuration;
 import org.osmdroid.events.MapEventsReceiver;
@@ -48,9 +59,12 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Carte OpenStreetMap (osmdroid, sans clé API) d'un véhicule :
- * - trajet du jour (GET /vehicles/{id}/history?date=aujourd'hui) en bleu
- * - position actuelle (GET /vehicles/{id}/position), rafraîchie toutes les 30 s
+ * Écran véhicule : carte OpenStreetMap (osmdroid, sans clé API) + panneau du bas qui glisse.
+ * - Maintenant : état, adresse, contact, durée d'arrêt (GET /vehicles/{id}/status, toutes les 30 s)
+ * - Relecture : Play/Pause + curseur, la flèche avance sur le trajet avec l'heure et la vitesse
+ * - Aujourd'hui : km, conduite, vitesse max, arrêts (GET /vehicles/{id}/trips)
+ * - Trajets du jour : clic = le trajet s'affiche seul sur la carte
+ * - Boîtier : batterie, signal GPS/GSM, dernière communication
  */
 public class MapActivity extends AppCompatActivity {
 
@@ -59,6 +73,11 @@ public class MapActivity extends AppCompatActivity {
     public static final String EXTRA_VEHICLE_PLATE = "vehicle_plate";
 
     private static final long REFRESH_MS = 30_000;
+    /** Résumé + trajets rechargés toutes les 10 actualisations (5 min). */
+    private static final int TRIPS_EVERY = 10;
+    private static final long REPLAY_FRAME_MS = 100;
+    /** Une relecture dure au plus ~300 images (30 s), quelle que soit sa longueur. */
+    private static final int REPLAY_MAX_FRAMES = 300;
     private static final double DEFAULT_ZOOM = 15.0;
     /** Centre de Casablanca, affiché avant la première position. */
     private static final GeoPoint CASABLANCA = new GeoPoint(33.5731, -7.5898);
@@ -66,25 +85,66 @@ public class MapActivity extends AppCompatActivity {
     private int vehicleId;
     private MapView map;
     private Polyline track;
-    private Marker marker;
+    private Marker liveMarker;
+    private Marker replayMarker;
+    private Marker startMarker;
+    private Marker endMarker;
+
     private TextView statusText;
+    private TextView addressText;
     private TextView detailText;
+    private TextView replayText;
+    private ImageButton playButton;
+    private SeekBar replaySeek;
+    private View showAllButton;
+    private TextView tripsEmpty;
+    private LinearLayout deviceRows;
     private ProgressBar progress;
+    private BottomSheetBehavior<View> sheet;
+    private TripAdapter tripAdapter;
+
+    /** Tous les points de la journée et leurs heures (même ordre). */
+    private final List<Position> dayPoints = new ArrayList<>();
+    private final List<String> dayTimes = new ArrayList<>();
+    /** Plage affichée sur la carte (indices inclus dans dayPoints). */
+    private int rangeFrom = 0;
+    private int rangeTo = -1;
+    private int selectedTrip = -1;
+    private int replayIndex = 0;
+    private boolean playing = false;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private int refreshCount = 0;
     private final Runnable refreshTask = new Runnable() {
         @Override
         public void run() {
-            loadPosition();
+            loadStatus();
+            refreshCount++;
+            if (refreshCount % TRIPS_EVERY == 0) {
+                loadTrips();
+            }
             handler.postDelayed(this, REFRESH_MS);
+        }
+    };
+    private final Runnable replayTask = new Runnable() {
+        @Override
+        public void run() {
+            int size = rangeSize();
+            replayIndex = Math.min(size - 1, replayIndex + TripTimeline.step(size, REPLAY_MAX_FRAMES));
+            showReplayAt(replayIndex, true);
+            if (replayIndex >= size - 1) {
+                setPlaying(false);
+            } else {
+                handler.postDelayed(this, REPLAY_FRAME_MS);
+            }
         }
     };
 
     private ZoneController zones;
     private EngineController engine;
     private Call<VehicleHistory> historyCall;
-    private Call<VehiclePosition> positionCall;
-    private String lastUpdateText;
+    private Call<DayTrips> tripsCall;
+    private Call<VehicleStatus> statusCall;
     private boolean firstPosition = true;
     private boolean historyZoomed = false;
 
@@ -131,9 +191,34 @@ public class MapActivity extends AppCompatActivity {
         });
 
         statusText = findViewById(R.id.statusText);
+        addressText = findViewById(R.id.addressText);
         detailText = findViewById(R.id.detailText);
+        replayText = findViewById(R.id.replayText);
+        playButton = findViewById(R.id.playButton);
+        replaySeek = findViewById(R.id.replaySeek);
+        showAllButton = findViewById(R.id.showAllButton);
+        tripsEmpty = findViewById(R.id.tripsEmpty);
+        deviceRows = findViewById(R.id.deviceRows);
         progress = findViewById(R.id.progress);
+        sheet = BottomSheetBehavior.from(findViewById(R.id.sheet));
 
+        setupMap(name);
+        setupReplay();
+        setupTrips();
+        showDevice(null);
+
+        zones = new ZoneController(this, map, vehicleId);
+        engine = new EngineController(this, vehicleId, name, plate, findViewById(R.id.engineButton));
+
+        loadHistory();
+        loadTrips();
+        zones.load();
+        engine.load();
+    }
+
+    // ------------------------------------------------------------------ carte
+
+    private void setupMap(String name) {
         map = findViewById(R.id.map);
         map.setTileSource(TileSourceFactory.MAPNIK);
         map.setMultiTouchControls(true);
@@ -155,30 +240,68 @@ public class MapActivity extends AppCompatActivity {
                 return true;
             }
         }));
-        zones = new ZoneController(this, map, vehicleId);
-        engine = new EngineController(this, vehicleId, name, plate, findViewById(R.id.engineButton));
 
-        // Trajet du jour
+        // Trajet (journée entière ou trajet sélectionné)
         track = new Polyline(map);
         track.getOutlinePaint().setColor(Color.parseColor("#1565C0"));
         track.getOutlinePaint().setStrokeWidth(10f);
         map.getOverlays().add(track);
 
-        // Position actuelle
-        marker = new Marker(map);
-        marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
-        marker.setTitle(name);
-        map.getOverlays().add(marker);
+        // Départ (vert) / arrivée (rouge) du trajet sélectionné
+        startMarker = pin("#2E7D32");
+        endMarker = pin("#C62828");
 
-        loadHistory();
-        zones.load();
-        engine.load();
+        // Position actuelle
+        liveMarker = new Marker(map);
+        liveMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        liveMarker.setTitle(name);
+        map.getOverlays().add(liveMarker);
+
+        // Flèche de la relecture (tournée selon le cap)
+        replayMarker = new Marker(map);
+        replayMarker.setIcon(ContextCompat.getDrawable(this, R.drawable.ic_navigation));
+        replayMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
+        replayMarker.setFlat(true);
+        replayMarker.setOnMarkerClickListener((m, mapView) -> true); // pas de bulle
+        replayMarker.setVisible(false);
+        map.getOverlays().add(replayMarker);
     }
+
+    private Marker pin(String color) {
+        Marker m = new Marker(map);
+        Drawable icon = ContextCompat.getDrawable(this, R.drawable.ic_place);
+        if (icon != null) {
+            icon = icon.mutate();
+            icon.setTint(Color.parseColor(color));
+            m.setIcon(icon);
+        }
+        m.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+        m.setVisible(false);
+        map.getOverlays().add(m);
+        return m;
+    }
+
+    /** Cadre la carte sur des points, en laissant de la place en bas pour le panneau. */
+    private void zoomTo(List<GeoPoint> points) {
+        if (!hasDistinctPoints(points)) {
+            if (!points.isEmpty()) {
+                map.getController().setCenter(points.get(0));
+            }
+            return;
+        }
+        BoundingBox box = BoundingBox.fromGeoPoints(points);
+        double height = box.getLatNorth() - box.getLatSouth();
+        // Le panneau replié couvre ~1/3 du bas de la carte : on agrandit la zone vers le sud
+        BoundingBox padded = new BoundingBox(box.getLatNorth() + height * 0.1, box.getLonEast(),
+                box.getLatSouth() - height * 0.7, box.getLonWest());
+        map.post(() -> map.zoomToBoundingBox(padded, true, 60));
+    }
+
+    // ------------------------------------------------------------------ journée / plage affichée
 
     private void loadHistory() {
         progress.setVisibility(View.VISIBLE);
-        String today = LocalDate.now().toString(); // format YYYY-MM-DD
-        historyCall = ApiClient.vehicles(this).history(vehicleId, today);
+        historyCall = ApiClient.vehicles(this).history(vehicleId, today());
         historyCall.enqueue(new Callback<VehicleHistory>() {
             @Override
             public void onResponse(@NonNull Call<VehicleHistory> call,
@@ -186,7 +309,7 @@ public class MapActivity extends AppCompatActivity {
                 progress.setVisibility(View.GONE);
                 VehicleHistory history = response.body();
                 if (response.isSuccessful() && history != null && history.positions != null) {
-                    showHistory(history.positions);
+                    setDayPoints(history.positions);
                 } else {
                     handleError(response.code());
                 }
@@ -196,59 +319,274 @@ public class MapActivity extends AppCompatActivity {
             public void onFailure(@NonNull Call<VehicleHistory> call, @NonNull Throwable t) {
                 if (!call.isCanceled()) {
                     progress.setVisibility(View.GONE);
-                    statusText.setText(getString(R.string.error_network, ServerConfig.getBaseUrl(MapActivity.this)));
+                    networkError();
                 }
             }
         });
     }
 
-    private void showHistory(List<Position> positions) {
-        List<GeoPoint> points = new ArrayList<>();
+    private void setDayPoints(List<Position> positions) {
+        dayPoints.clear();
+        dayTimes.clear();
         for (Position p : positions) {
-            points.add(new GeoPoint(p.latitude, p.longitude));
+            dayPoints.add(p);
+            dayTimes.add(p.timestamp);
         }
-        track.setPoints(points);
-
-        // Cadrer la carte sur tout le trajet (après que la carte ait sa taille)
-        if (hasDistinctPoints(points)) {
-            historyZoomed = true;
-            BoundingBox box = BoundingBox.fromGeoPoints(points);
-            map.post(() -> map.zoomToBoundingBox(box, false, 80));
+        if (selectedTrip >= 0 && selectedTrip < tripAdapter.getItemCount()) {
+            selectTrip(selectedTrip);
+        } else {
+            showRange(0, dayPoints.size() - 1, true);
+            historyZoomed = hasDistinctPoints(track.getActualPoints());
         }
-        map.invalidate();
-        updateDistance();
     }
 
-    private void loadPosition() {
-        positionCall = ApiClient.vehicles(this).position(vehicleId);
-        positionCall.enqueue(new Callback<VehiclePosition>() {
+    /** Affiche les points [from, to] sur la carte et remet la relecture au début. */
+    private void showRange(int from, int to, boolean zoom) {
+        setPlaying(false);
+        rangeFrom = Math.max(0, from);
+        rangeTo = Math.min(dayPoints.size() - 1, to);
+        List<GeoPoint> points = new ArrayList<>();
+        for (int i = rangeFrom; i <= rangeTo; i++) {
+            points.add(geo(dayPoints.get(i)));
+        }
+        track.setPoints(points);
+        replayIndex = 0;
+        replaySeek.setMax(Math.max(0, rangeSize() - 1));
+        replaySeek.setProgress(0);
+        hideReplay();
+        if (zoom) {
+            zoomTo(points);
+        }
+        map.invalidate();
+    }
+
+    private int rangeSize() {
+        return Math.max(0, rangeTo - rangeFrom + 1);
+    }
+
+    // ------------------------------------------------------------------ trajets + résumé
+
+    private void setupTrips() {
+        tripAdapter = new TripAdapter(new TripAdapter.Formatter() {
             @Override
-            public void onResponse(@NonNull Call<VehiclePosition> call,
-                                   @NonNull Response<VehiclePosition> response) {
-                VehiclePosition pos = response.body();
-                if (response.isSuccessful() && pos != null) {
-                    showPosition(pos);
+            public String times(DayTrips.Trip trip) {
+                String start = trip.start == null ? "" : time(trip.start.time);
+                String end = trip.ongoing || trip.end == null
+                        ? getString(R.string.trip_ongoing) : time(trip.end.time);
+                return getString(R.string.trip_route, start, end);
+            }
+
+            @Override
+            public String from(DayTrips.Trip trip) {
+                return address(trip.start == null ? null : trip.start.address);
+            }
+
+            @Override
+            public String to(DayTrips.Trip trip) {
+                return address(trip.end == null ? null : trip.end.address);
+            }
+
+            @Override
+            public String details(DayTrips.Trip trip) {
+                return getString(R.string.trip_details, duration(trip.durationMinutes),
+                        km(trip.distanceKm), speedText(trip.maxSpeedKmh));
+            }
+        }, this::selectTrip);
+        RecyclerView list = findViewById(R.id.tripsList);
+        list.setLayoutManager(new LinearLayoutManager(this));
+        list.setAdapter(tripAdapter);
+        showAllButton.setOnClickListener(v -> showAllDay());
+
+        setTileLabel(R.id.tileDistance, R.string.today_distance);
+        setTileLabel(R.id.tileDriving, R.string.today_driving);
+        setTileLabel(R.id.tileMaxSpeed, R.string.today_max_speed);
+        setTileLabel(R.id.tileStops, R.string.today_stops);
+    }
+
+    private void loadTrips() {
+        tripsCall = ApiClient.vehicles(this).trips(vehicleId, today());
+        tripsCall.enqueue(new Callback<DayTrips>() {
+            @Override
+            public void onResponse(@NonNull Call<DayTrips> call, @NonNull Response<DayTrips> response) {
+                DayTrips day = response.body();
+                if (response.isSuccessful() && day != null) {
+                    showTrips(day);
+                } else if (response.code() == 401) {
+                    handleError(401);
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DayTrips> call, @NonNull Throwable t) {
+                // L'état et la carte affichent déjà l'erreur réseau
+            }
+        });
+    }
+
+    private void showTrips(DayTrips day) {
+        if (day.summary != null) {
+            setTileValue(R.id.tileDistance, getString(R.string.distance_km, km(day.summary.distanceKm)));
+            setTileValue(R.id.tileDriving, duration(day.summary.drivingMinutes));
+            setTileValue(R.id.tileMaxSpeed, speedText(day.summary.maxSpeedKmh));
+            setTileValue(R.id.tileStops, String.valueOf(day.summary.stops));
+        }
+        List<DayTrips.Trip> trips = day.trips == null ? new ArrayList<>() : day.trips;
+        // Ne pas perdre le trajet affiché lors d'un rechargement
+        if (selectedTrip >= trips.size()) {
+            selectedTrip = -1;
+            showAllButton.setVisibility(View.GONE);
+        }
+        tripAdapter.setTrips(trips);
+        tripAdapter.setSelected(selectedTrip);
+        tripsEmpty.setVisibility(trips.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /** Clic sur un trajet : il s'affiche seul sur la carte, prêt à être relu. */
+    private void selectTrip(int index) {
+        DayTrips.Trip trip = tripAdapter.get(index);
+        if (trip.start == null || trip.end == null) {
+            return;
+        }
+        int[] range = TripTimeline.range(dayTimes, trip.start.time, trip.end.time);
+        selectedTrip = index;
+        tripAdapter.setSelected(index);
+        showAllButton.setVisibility(View.VISIBLE);
+        if (range != null) {
+            showRange(range[0], range[1], true);
+        } else {
+            showRange(0, -1, false);
+        }
+        startMarker.setPosition(new GeoPoint(trip.start.latitude, trip.start.longitude));
+        startMarker.setTitle(address(trip.start.address));
+        startMarker.setSnippet(time(trip.start.time));
+        startMarker.setVisible(true);
+        endMarker.setPosition(new GeoPoint(trip.end.latitude, trip.end.longitude));
+        endMarker.setTitle(address(trip.end.address));
+        endMarker.setSnippet(trip.ongoing ? getString(R.string.trip_ongoing) : time(trip.end.time));
+        endMarker.setVisible(!trip.ongoing);
+        replayText.setText(R.string.trip_selected);
+        // Replier le panneau pour bien voir le trajet
+        sheet.setState(BottomSheetBehavior.STATE_COLLAPSED);
+        map.invalidate();
+    }
+
+    private void showAllDay() {
+        selectedTrip = -1;
+        tripAdapter.setSelected(-1);
+        showAllButton.setVisibility(View.GONE);
+        startMarker.setVisible(false);
+        endMarker.setVisible(false);
+        showRange(0, dayPoints.size() - 1, true);
+        replayText.setText(R.string.replay_hint);
+    }
+
+    private void setTileLabel(int tileId, int labelRes) {
+        View tile = findViewById(tileId);
+        ((TextView) tile.findViewById(R.id.tileLabel)).setText(labelRes);
+    }
+
+    private void setTileValue(int tileId, String value) {
+        View tile = findViewById(tileId);
+        ((TextView) tile.findViewById(R.id.tileValue)).setText(value);
+    }
+
+    // ------------------------------------------------------------------ relecture
+
+    private void setupReplay() {
+        playButton.setOnClickListener(v -> setPlaying(!playing));
+        replaySeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int value, boolean fromUser) {
+                if (fromUser) {
+                    replayIndex = value;
+                    showReplayAt(value, false);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+                setPlaying(false);
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        });
+    }
+
+    private void setPlaying(boolean play) {
+        if (play && rangeSize() < 2) {
+            return;
+        }
+        handler.removeCallbacks(replayTask);
+        playing = play;
+        playButton.setImageResource(play ? R.drawable.ic_pause : R.drawable.ic_play);
+        playButton.setContentDescription(getString(play ? R.string.replay_pause : R.string.replay_play));
+        if (play) {
+            if (replayIndex >= rangeSize() - 1) {
+                replayIndex = 0; // relecture terminée : on recommence
+            }
+            showReplayAt(replayIndex, true);
+            handler.postDelayed(replayTask, REPLAY_FRAME_MS);
+        }
+    }
+
+    /** Place la flèche sur le point n° index de la plage affichée. */
+    private void showReplayAt(int index, boolean moveSeek) {
+        if (rangeSize() == 0) {
+            return;
+        }
+        Position p = dayPoints.get(rangeFrom + Math.max(0, Math.min(index, rangeSize() - 1)));
+        GeoPoint point = geo(p);
+        replayMarker.setPosition(point);
+        // osmdroid tourne dans le sens inverse des aiguilles d'une montre : cap négatif
+        replayMarker.setRotation((float) -p.course);
+        replayMarker.setVisible(true);
+        if (moveSeek) {
+            replaySeek.setProgress(index);
+        }
+        replayText.setText(getString(R.string.replay_position, time(p.timestamp), speedText(p.speedKmh)));
+        // Suivre la flèche si elle sort de l'écran
+        if (!map.getBoundingBox().contains(point)) {
+            map.getController().animateTo(point);
+        }
+        map.invalidate();
+    }
+
+    private void hideReplay() {
+        replayMarker.setVisible(false);
+    }
+
+    // ------------------------------------------------------------------ Maintenant + Boîtier
+
+    private void loadStatus() {
+        statusCall = ApiClient.vehicles(this).status(vehicleId);
+        statusCall.enqueue(new Callback<VehicleStatus>() {
+            @Override
+            public void onResponse(@NonNull Call<VehicleStatus> call,
+                                   @NonNull Response<VehicleStatus> response) {
+                VehicleStatus status = response.body();
+                if (response.isSuccessful() && status != null) {
+                    showStatus(status);
                 } else {
                     handleError(response.code());
                 }
             }
 
             @Override
-            public void onFailure(@NonNull Call<VehiclePosition> call, @NonNull Throwable t) {
+            public void onFailure(@NonNull Call<VehicleStatus> call, @NonNull Throwable t) {
                 if (!call.isCanceled()) {
-                    statusText.setText(getString(R.string.error_network, ServerConfig.getBaseUrl(MapActivity.this)));
+                    networkError();
                 }
             }
         });
     }
 
-    private void showPosition(VehiclePosition pos) {
-        GeoPoint point = new GeoPoint(pos.latitude, pos.longitude);
-        marker.setPosition(point);
-        marker.setSnippet(speedText(pos.speedKmh));
-
-        // Prolonger le trajet avec la nouvelle position
-        track.addPoint(point);
+    private void showStatus(VehicleStatus s) {
+        GeoPoint point = new GeoPoint(s.latitude, s.longitude);
+        liveMarker.setPosition(point);
+        liveMarker.setSnippet(speedText(s.speedKmh));
+        appendLivePoint(s);
 
         // Sans historique (début de journée), on centre sur la position
         if (firstPosition && !historyZoomed) {
@@ -256,38 +594,148 @@ public class MapActivity extends AppCompatActivity {
         }
         firstPosition = false;
 
-        String state = pos.moving
-                ? getString(R.string.status_moving, speedText(pos.speedKmh))
-                : getString(R.string.status_stopped);
-        if (pos.simulated) {
+        // Ligne 1 : en mouvement / à l'arrêt depuis...
+        String state;
+        if (s.moving) {
+            state = getString(R.string.status_moving, speedText(s.speedKmh));
+        } else if (s.stoppedMoreThan24h) {
+            state = getString(R.string.stopped_over_24h);
+        } else if (s.stoppedSince != null) {
+            long minutes = PositionFormatter.minutesAgo(s.stoppedSince, OffsetDateTime.now());
+            state = getString(R.string.status_stopped_for, duration((int) Math.max(0, minutes)));
+        } else {
+            state = getString(R.string.status_stopped);
+        }
+        if (s.simulated) {
             state += " · " + getString(R.string.simulated);
         }
         statusText.setText(state);
-        lastUpdateText = getString(R.string.last_update,
-                PositionFormatter.time(pos.timestamp, ZoneId.systemDefault()),
-                agoText(PositionFormatter.minutesAgo(pos.timestamp, OffsetDateTime.now())));
-        updateDistance();
+
+        // Ligne 2 : adresse
+        addressText.setText(address(s.address));
+
+        // Ligne 3 : contact · vitesse · heure de la dernière position
+        StringBuilder details = new StringBuilder();
+        if (s.ignition != null) {
+            details.append(getString(s.ignition ? R.string.ignition_on : R.string.ignition_off)).append(" · ");
+        }
+        details.append(speedText(s.speedKmh)).append('\n');
+        details.append(getString(R.string.last_update, time(s.timestamp), ago(s.timestamp)));
+        detailText.setText(details.toString());
+
+        showDevice(s.device);
         map.invalidate();
     }
 
-    /** Ligne de détails : heure de la dernière position + distance parcourue aujourd'hui. */
-    private void updateDistance() {
-        List<GeoPoint> points = track.getActualPoints();
-        double[][] coords = new double[points.size()][];
-        for (int i = 0; i < points.size(); i++) {
-            coords[i] = new double[]{points.get(i).getLatitude(), points.get(i).getLongitude()};
+    /** Ajoute la position actuelle à la journée (le trajet "grandit" en direct). */
+    private void appendLivePoint(VehicleStatus s) {
+        if (s.timestamp == null
+                || !today().equals(TripTimeline.localDate(s.timestamp, ZoneId.systemDefault()))) {
+            return; // position d'un autre jour
         }
-        String km = PositionFormatter.oneDecimal(PositionFormatter.distanceKm(coords), currentLocale());
-        String distance = getString(R.string.distance_today, getString(R.string.distance_km, km));
-        detailText.setText(lastUpdateText == null ? distance : lastUpdateText + "\n" + distance);
+        String last = dayTimes.isEmpty() ? null : dayTimes.get(dayTimes.size() - 1);
+        if (last != null && !TripTimeline.isAfter(s.timestamp, last)) {
+            return; // déjà connue
+        }
+        Position p = new Position();
+        p.timestamp = s.timestamp;
+        p.latitude = s.latitude;
+        p.longitude = s.longitude;
+        p.speedKmh = s.speedKmh;
+        p.course = s.course;
+        p.moving = s.moving;
+        dayPoints.add(p);
+        dayTimes.add(s.timestamp);
+        // Journée entière affichée et pas en relecture : on prolonge la ligne
+        if (selectedTrip < 0 && rangeTo == dayPoints.size() - 2) {
+            rangeTo = dayPoints.size() - 1;
+            track.addPoint(geo(p));
+            replaySeek.setMax(Math.max(0, rangeSize() - 1));
+        }
     }
+
+    /** Panneau "Boîtier" : chaque valeur absente = "Non fourni par le boîtier". */
+    private void showDevice(VehicleStatus.DeviceInfo d) {
+        deviceRows.removeAllViews();
+        String none = getString(R.string.device_not_provided);
+        if (d == null) {
+            d = new VehicleStatus.DeviceInfo();
+        }
+        addDeviceRow(R.string.device_state, d.online == null ? none
+                : getString(d.online ? R.string.device_online : R.string.device_offline));
+        addDeviceRow(R.string.device_last_comm, d.lastCommunication == null ? none
+                : time(d.lastCommunication) + " (" + ago(d.lastCommunication) + ")");
+        addDeviceRow(R.string.device_power, d.externalVoltage == null ? none
+                : TripTimeline.volts(d.externalVoltage));
+        String battery;
+        if (d.batteryVoltage != null && d.batteryLevel != null) {
+            battery = getString(R.string.device_battery_value, TripTimeline.volts(d.batteryVoltage), d.batteryLevel);
+        } else if (d.batteryVoltage != null) {
+            battery = TripTimeline.volts(d.batteryVoltage);
+        } else if (d.batteryLevel != null) {
+            battery = getString(R.string.device_battery_percent, d.batteryLevel);
+        } else {
+            battery = none;
+        }
+        addDeviceRow(R.string.device_battery, battery);
+        addDeviceRow(R.string.device_gps, d.satellites == null ? none
+                : getResources().getQuantityString(R.plurals.satellites, d.satellites, d.satellites));
+        addDeviceRow(R.string.device_gsm, d.gsmSignal == null ? none
+                : getString(R.string.device_gsm_value, TripTimeline.bars(d.gsmSignal), d.gsmSignal));
+    }
+
+    private void addDeviceRow(int labelRes, String value) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        int pad = Math.round(4 * getResources().getDisplayMetrics().density);
+        row.setPadding(0, pad, 0, pad);
+
+        TextView label = new TextView(this);
+        label.setText(labelRes);
+        label.setTextColor(ContextCompat.getColor(this, R.color.text_secondary));
+        label.setTextSize(13);
+        row.addView(label, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView text = new TextView(this);
+        text.setText(value);
+        text.setTextColor(Color.parseColor("#1F2933"));
+        text.setTextSize(13);
+        text.setGravity(Gravity.END);
+        row.addView(text, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.3f));
+
+        deviceRows.addView(row);
+    }
+
+    // ------------------------------------------------------------------ formats
 
     private String speedText(double speedKmh) {
         return getString(R.string.speed_kmh, PositionFormatter.speedRounded(speedKmh));
     }
 
+    private String km(double value) {
+        return PositionFormatter.oneDecimal(value, currentLocale());
+    }
+
+    /** 12 -> "12 min" ; 95 -> "1 h 35". */
+    private String duration(int minutes) {
+        int m = Math.max(0, minutes);
+        if (m < 60) {
+            return getString(R.string.duration_minutes, m);
+        }
+        return getString(R.string.duration_hours, m / 60, m % 60);
+    }
+
+    private String time(String iso) {
+        return iso == null ? "" : PositionFormatter.time(iso, ZoneId.systemDefault());
+    }
+
+    private String address(String value) {
+        return value == null || value.isEmpty() ? getString(R.string.address_unknown) : value;
+    }
+
     /** "à l'instant", "il y a 5 min", "منذ دقيقتين"... (pluriels gérés par Android). */
-    private String agoText(long minutes) {
+    private String ago(String iso) {
+        long minutes = PositionFormatter.minutesAgo(iso, OffsetDateTime.now());
         if (minutes < 0) {
             return "";
         }
@@ -310,6 +758,14 @@ public class MapActivity extends AppCompatActivity {
         return getResources().getConfiguration().getLocales().get(0);
     }
 
+    private static String today() {
+        return LocalDate.now().toString(); // format YYYY-MM-DD
+    }
+
+    private static GeoPoint geo(Position p) {
+        return new GeoPoint(p.latitude, p.longitude);
+    }
+
     private static boolean hasDistinctPoints(List<GeoPoint> points) {
         for (GeoPoint p : points) {
             if (p.getLatitude() != points.get(0).getLatitude()
@@ -318,6 +774,12 @@ public class MapActivity extends AppCompatActivity {
             }
         }
         return false;
+    }
+
+    // ------------------------------------------------------------------ erreurs + cycle de vie
+
+    private void networkError() {
+        statusText.setText(getString(R.string.error_network, ServerConfig.getBaseUrl(this)));
     }
 
     private void handleError(int code) {
@@ -341,12 +803,13 @@ public class MapActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         map.onResume();
-        handler.post(refreshTask); // position tout de suite, puis toutes les 30 s
+        handler.post(refreshTask); // état tout de suite, puis toutes les 30 s
     }
 
     @Override
     protected void onPause() {
         handler.removeCallbacks(refreshTask);
+        setPlaying(false);
         map.onPause();
         super.onPause();
     }
@@ -356,8 +819,11 @@ public class MapActivity extends AppCompatActivity {
         if (historyCall != null) {
             historyCall.cancel();
         }
-        if (positionCall != null) {
-            positionCall.cancel();
+        if (tripsCall != null) {
+            tripsCall.cancel();
+        }
+        if (statusCall != null) {
+            statusCall.cancel();
         }
         super.onDestroy();
     }
