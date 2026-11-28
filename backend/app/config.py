@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     db_host: str = "localhost"
     db_port: int = 5432
     db_name: str = "gps_tracker"
-    db_user: str = "traccar"
+    db_user: str = "postgres"
     db_password: str = ""
 
     # Liste séparée par des virgules, ex : "http://localhost:5173,http://localhost:3000"
