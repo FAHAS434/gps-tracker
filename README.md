@@ -3,7 +3,7 @@
 | Dossier    | Contenu                                   |
 |------------|-------------------------------------------|
 | `backend/` | API FastAPI (voir `backend/README.md`)    |
-| `admin/`   | Interface d'administration React (à venir)|
+| `admin/`   | Back-office React (voir `admin/README.md`) |
 | `android/` | App Android Java/XML (voir `android/README.md`) |
 | `infra/`   | Docker Compose : PostgreSQL 16 + Traccar  |
 

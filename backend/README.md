@@ -169,6 +169,15 @@ plusieurs trajets et arrêts dans la journée, retour au domicile le soir
 
 Avec `SIMULATION=false`, ces routes renvoient **503** (Traccar pas encore branché).
 
+## Utilisateurs (admin uniquement)
+
+| Méthode | Route                 | Description                                   |
+|---------|-----------------------|-----------------------------------------------|
+| GET     | `/users`              | Liste (filtre `?role=client` ou `?role=admin`)|
+| POST    | `/users`              | Crée un compte : `{"name", "email", "password", "role"}` (`role` = `client` par défaut) |
+
+Mot de passe : 8 caractères minimum. Email déjà utilisé → **409**. Client → **403**.
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -186,4 +195,4 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `42 passed`.
+Résultat attendu : `51 passed`.
