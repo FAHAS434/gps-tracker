@@ -1,6 +1,8 @@
 package com.gpstracker.app.api;
 
 import com.gpstracker.app.api.model.AlertItem;
+import com.gpstracker.app.api.model.EngineCommand;
+import com.gpstracker.app.api.model.EngineStatus;
 import com.gpstracker.app.api.model.MarkReadRequest;
 import com.gpstracker.app.api.model.Vehicle;
 import com.gpstracker.app.api.model.VehicleHistory;
@@ -51,4 +53,15 @@ public interface VehicleApi {
 
     @DELETE("zones/{id}")
     Call<Void> deleteZone(@Path("id") int zoneId);
+
+    // ---------- Coupure moteur ----------
+
+    @GET("vehicles/{id}/engine-commands")
+    Call<EngineStatus> engineStatus(@Path("id") int vehicleId);
+
+    @POST("vehicles/{id}/engine-stop")
+    Call<EngineCommand> engineStop(@Path("id") int vehicleId);
+
+    @POST("vehicles/{id}/engine-resume")
+    Call<EngineCommand> engineResume(@Path("id") int vehicleId);
 }

@@ -80,6 +80,7 @@ public class MapActivity extends AppCompatActivity {
     };
 
     private ZoneController zones;
+    private EngineController engine;
     private Call<VehicleHistory> historyCall;
     private Call<VehiclePosition> positionCall;
     private String lastUpdateText;
@@ -142,6 +143,7 @@ public class MapActivity extends AppCompatActivity {
             }
         }));
         zones = new ZoneController(this, map, vehicleId);
+        engine = new EngineController(this, vehicleId, name, plate, findViewById(R.id.engineButton));
 
         // Trajet du jour
         track = new Polyline(map);
@@ -157,6 +159,7 @@ public class MapActivity extends AppCompatActivity {
 
         loadHistory();
         zones.load();
+        engine.load();
     }
 
     private void loadHistory() {

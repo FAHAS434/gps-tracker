@@ -13,6 +13,8 @@
   - état (en mouvement / à l'arrêt), heure de la dernière position, distance du jour
   - **zones** : appui long sur la carte → nom + rayon ; toucher une zone (ou menu ⋮ → Zones)
     pour la supprimer ; alerte à l'entrée et à la sortie
+  - **coupure moteur** : bouton avec **double confirmation** ; refusée par le serveur si le
+    véhicule roule (> 5 km/h) ; « Rétablir le moteur » ensuite
 
 ## Changer l'URL de l'API
 

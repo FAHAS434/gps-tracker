@@ -102,4 +102,20 @@
     <string name="zone_deleted">Zone supprimée</string>
     <string name="zone_invalid_name">Saisissez un nom</string>
     <string name="zone_invalid_radius">Rayon entre 50 et 50 000 m</string>
+
+    <!-- Coupure moteur -->
+    <string name="engine_stop">Couper le moteur</string>
+    <string name="engine_resume">Rétablir le moteur</string>
+    <string name="engine_continue">Continuer</string>
+    <string name="engine_stop_title">Couper le moteur ?</string>
+    <string name="engine_stop_message">%1$s ne pourra plus démarrer jusqu\'au rétablissement. Par sécurité, la coupure est refusée si le véhicule roule à plus de 5 km/h.</string>
+    <string name="engine_stop_final_title">Confirmation finale</string>
+    <string name="engine_stop_final_message">Couper le moteur de %1$s maintenant ?</string>
+    <string name="engine_stop_confirm">Oui, couper le moteur</string>
+    <string name="engine_resume_title">Rétablir le moteur ?</string>
+    <string name="engine_resume_message">%1$s pourra de nouveau démarrer.</string>
+    <string name="engine_stop_sent">Commande de coupure envoyée au véhicule</string>
+    <string name="engine_stop_simulated">Coupure enregistrée (simulation : rien n\'est envoyé au véhicule)</string>
+    <string name="engine_resume_sent">Commande de rétablissement envoyée au véhicule</string>
+    <string name="engine_resume_simulated">Rétablissement enregistré (simulation)</string>
 </resources>

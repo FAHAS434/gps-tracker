@@ -1,8 +1,9 @@
 # Importer ici tous les modèles pour que Base.metadata les connaisse
 # (nécessaire pour la création automatique des tables).
 from app.models.alert import Alert, VehicleState
+from app.models.engine import EngineCommand
 from app.models.user import User, UserRole
 from app.models.vehicle import Vehicle
 from app.models.zone import Zone
 
-__all__ = ["Alert", "User", "UserRole", "Vehicle", "VehicleState", "Zone"]
+__all__ = ["Alert", "EngineCommand", "User", "UserRole", "Vehicle", "VehicleState", "Zone"]

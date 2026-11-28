@@ -113,4 +113,20 @@
     <string name="zone_deleted">تم حذف المنطقة</string>
     <string name="zone_invalid_name">أدخل اسمًا</string>
     <string name="zone_invalid_radius">نصف القطر بين 50 و50000 م</string>
+
+    <!-- Coupure moteur -->
+    <string name="engine_stop">إيقاف المحرك</string>
+    <string name="engine_resume">إعادة تشغيل المحرك</string>
+    <string name="engine_continue">متابعة</string>
+    <string name="engine_stop_title">إيقاف المحرك؟</string>
+    <string name="engine_stop_message">لن تتمكن %1$s من الإقلاع حتى إعادة التشغيل. لأسباب أمنية، يُرفض الإيقاف إذا كانت المركبة تسير بأكثر من 5 كم/س.</string>
+    <string name="engine_stop_final_title">التأكيد النهائي</string>
+    <string name="engine_stop_final_message">إيقاف محرك %1$s الآن؟</string>
+    <string name="engine_stop_confirm">نعم، أوقف المحرك</string>
+    <string name="engine_resume_title">إعادة تشغيل المحرك؟</string>
+    <string name="engine_resume_message">ستتمكن %1$s من الإقلاع من جديد.</string>
+    <string name="engine_stop_sent">تم إرسال أمر الإيقاف إلى المركبة</string>
+    <string name="engine_stop_simulated">تم تسجيل الإيقاف (محاكاة: لم يُرسل شيء إلى المركبة)</string>
+    <string name="engine_resume_sent">تم إرسال أمر إعادة التشغيل إلى المركبة</string>
+    <string name="engine_resume_simulated">تم تسجيل إعادة التشغيل (محاكاة)</string>
 </resources>

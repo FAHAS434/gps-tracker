@@ -231,6 +231,20 @@ réglée dans le back-office), `power_cut` (batterie débranchée, si le traceur
 Le **client** gère les zones de ses véhicules (l'admin : toutes) ; 20 zones max par véhicule.
 Alertes `geofence_enter` / `geofence_exit` au passage de la limite (pas à la création).
 
+## Coupure moteur
+
+| Méthode | Route | Description |
+|---|---|---|
+| POST | `/vehicles/{id}/engine-stop` | coupe le moteur — **refusé (409) si vitesse > 5 km/h** ou vitesse inconnue |
+| POST | `/vehicles/{id}/engine-resume` | rétablit le moteur |
+| GET | `/vehicles/{id}/engine-commands` | `engine_stopped` + journal (50 dernières commandes) |
+
+- Accès : le client pour ses véhicules, l'admin pour tous.
+- **Chaque demande est journalisée** (même refusée) : qui (id + email conservé), quand,
+  vitesse, statut `simulated` / `sent` / `refused` / `failed`.
+- Simulation : la commande est seulement enregistrée. Mode réel : envoyée via Traccar
+  (`engineStop` / `engineResume`) ; échec → **502**.
+
 ## Tests automatiques
 
 Les tests utilisent une base séparée `gps_tracker_test`, vidée à chaque test
@@ -248,7 +262,7 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-Résultat attendu : `115 passed`.
+Résultat attendu : `124 passed`.
 
 > Les tests utilisent TOUJOURS la base locale `gps_tracker_test` : une `DATABASE_URL`
 > (ex. Neon) présente dans `.env` est ignorée, et ils refusent de tourner sur une base
